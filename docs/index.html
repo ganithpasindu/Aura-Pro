@@ -8,30 +8,31 @@
   <link rel="canonical" href="https://ganithpasindu.github.io/Aura-Pro/" />
 
   <!-- Google Search SEO Tags -->
-  <title>Aura Pro - Windows PC Ambient Lighting Software | Ganith Pasindu</title>
-  <meta name="description" content="Aura Pro is a lightweight, high-performance PC ambient lighting application for Windows built with Rust and paired with ESP32. Download Aura_pro_Setup.exe and explore features." />
-  <meta name="keywords" content="Aura Pro, Aura-Pro, Ganith Pasindu, PC Ambient Lighting, Windows Ambilight, Rust, ESP32, WS2812B" />
+  <title>Aura Pro - Windows PC Ambient Lighting Software</title>
+  <meta name="description" content="Aura Pro by Ganith Pasindu is a lightweight, high-performance ambient lighting application for Windows built with Rust and ESP32. Download and explore features." />
+  <meta name="keywords" content="Aura Pro, Aura-Pro, Ganith Pasindu, PC Ambient Lighting, Windows Ambilight, Rust, ESP32" />
   <meta name="author" content="Ganith Pasindu" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
 
-  <!-- Social Media / Link Preview (Open Graph) -->
+  <!-- App Icons & Favicon (Browser Tabs, Bookmarks, Mobile) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./images/icon.png" />
+  <link rel="shortcut icon" type="image/png" href="./images/icon.png" />
+  <link rel="apple-touch-icon" href="./images/icon.png" />
+
+  <!-- Social Media / Link Preview (Open Graph & Twitter) -->
   <meta property="og:site_name" content="Aura Pro" />
   <meta property="og:title" content="Aura Pro - Windows PC Ambient Lighting Software" />
-  <meta property="og:description" content="Lightweight, low-overhead PC ambient lighting software for Windows by Ganith Pasindu with real-time LED calibration and ESP32 support." />
+  <meta property="og:description" content="Lightweight, ultra-fast PC ambient lighting software for Windows by Ganith Pasindu." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ganithpasindu.github.io/Aura-Pro/" />
   <meta property="og:image" content="https://ganithpasindu.github.io/Aura-Pro/images/icon.png" />
+  <meta property="og:image:alt" content="Aura Pro Icon" />
 
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Aura Pro - Windows PC Ambient Lighting Software" />
-  <meta name="twitter:description" content="Lightweight PC ambient lighting software for Windows by Ganith Pasindu." />
+  <meta name="twitter:description" content="Lightweight, ultra-fast PC ambient lighting software for Windows by Ganith Pasindu." />
   <meta name="twitter:image" content="https://ganithpasindu.github.io/Aura-Pro/images/icon.png" />
-
-  <!-- App Icon -->
-  <link rel="icon" type="image/png" sizes="32x32" href="./images/icon.png" />
-  <link rel="icon" type="image/png" href="./images/icon.png" />
-  <link rel="apple-touch-icon" href="./images/icon.png" />
 
   <!-- Structured Data (JSON-LD for Google Search) -->
   <script type="application/ld+json">
@@ -41,13 +42,11 @@
     "name": "Aura Pro",
     "operatingSystem": "Windows",
     "applicationCategory": "UtilitiesApplication",
-    "url": "https://ganithpasindu.github.io/Aura-Pro/",
     "image": "https://ganithpasindu.github.io/Aura-Pro/images/icon.png",
-    "description": "Lightweight, low-overhead PC ambient lighting application for Windows built with Rust, paired with ESP32 LED control.",
+    "url": "https://ganithpasindu.github.io/Aura-Pro/",
     "author": {
       "@type": "Person",
-      "name": "Ganith Pasindu",
-      "url": "https://github.com/ganithpasindu"
+      "name": "Ganith Pasindu"
     }
   }
   </script>
@@ -102,11 +101,6 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-content reveal">
-          <div class="hero-brand-badge">
-            <img src="./images/icon.png" alt="Aura Pro App Icon" class="hero-app-icon" />
-            <span>Aura Pro • Windows &amp; ESP32</span>
-          </div>
-
           <h1 class="hero-title">
             Smart Ambient Lighting for <span class="gradient-text">Aura Pro</span>
           </h1>
@@ -118,7 +112,7 @@
           </p>
 
           <div class="hero-actions">
-            <a href="#download" class="btn btn-primary">Download Aura_pro_Setup.exe</a>
+            <a href="#download" class="btn btn-primary">Download Aura pro Setup.exe</a>
             <a href="#flash" class="btn btn-secondary">Web Flash</a>
             <a href="https://github.com/ganithpasindu/Aura-Pro" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">View on GitHub ↗</a>
           </div>
@@ -158,8 +152,7 @@
     <section id="download" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <h2>Download Aura Pro Windows Installer</h2>
-          <p>Get the latest <strong>Aura Pro</strong> release for Windows and check release notes.</p>
+          <h2>Download Windows Installer</h2>
         </div>
 
         <div class="release-grid">
@@ -191,7 +184,7 @@
 
           <div class="card changelog-card reveal" style="--delay: 0.1s;">
             <div class="card-head-row">
-              <h3>Aura Pro Release Notes</h3>
+              <h3>Release Notes</h3>
               <span id="changelog-tag" class="pill-badge">—</span>
             </div>
             <div id="changelog-body" class="changelog-box">
@@ -209,7 +202,7 @@
       <div class="container">
         <div class="section-header carousel-header reveal">
           <div>
-            <h2>Aura Pro Photos</h2>
+            <h2>Photos</h2>
             <p>Slide horizontally through Aura Pro views or click any photo to view full size.</p>
           </div>
           <div class="carousel-controls">
@@ -230,8 +223,8 @@
     <section id="flash" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <h2>Aura Pro ESP32 Web Flasher</h2>
-          <p>Install Aura Pro ESP32 firmware directly via USB in Chrome or Edge, or download the firmware <code>.zip</code> archive.</p>
+          <h2>Web Flasher</h2>
+          <p>Install firmware directly via USB in Chrome or Edge, or download the firmware <code>.zip</code> archive.</p>
         </div>
 
         <div class="card flash-card reveal">
@@ -239,7 +232,7 @@
             <div class="flash-action-col">
               <h3>Flash Firmware via USB</h3>
               <p class="muted">
-                Connect your ESP32 board over USB and use <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash using <code>./manifest.json</code>.
+                Connect your ESP32 board over USB and use <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash using <code>ESP Web Tools</code>.
               </p>
 
               <div class="flash-cta-row">
@@ -268,7 +261,7 @@
                   <strong>Connect Your ESP32:</strong> Plug your ESP32 into your PC using a USB data cable.
                 </li>
                 <li>
-                  <strong>Select Serial Port:</strong> Click <em>Connect &amp; Install Firmware</em> and select the ESP32 COM port.
+                  <strong>Select Serial Port:</strong> Click <em>Connect &amp; Install ESP32 Firmware</em> and select the ESP32 COM port.
                 </li>
                 <li>
                   <strong>Bootloader Mode (If Needed):</strong> Hold the <strong>BOOT</strong> button briefly if connecting stalls.
@@ -287,7 +280,7 @@
     <section id="simulator" class="section section-tint">
       <div class="container">
         <div class="section-header reveal">
-          <h2>Aura Pro LED Layout &amp; Calibration Simulator</h2>
+          <h2>LED Layout &amp; Calibration Simulator</h2>
           <p>Preview Top, Bottom, Left, Right LED counts, start corner, direction, and position offset.</p>
         </div>
 
@@ -362,7 +355,7 @@
     <section id="tuning-lab" class="section tuning-section">
       <div class="container">
         <div class="section-header reveal">
-          <h2>Aura Pro Tuning &amp; Color Calibration Lab</h2>
+          <h2>Tuning &amp; Color Calibration Lab</h2>
           <p>Adjust Brightness, Gamma, and RGB channels — the background color updates live.</p>
         </div>
 
@@ -420,7 +413,7 @@
     <section id="wiring" class="section">
       <div class="container">
         <div class="section-header reveal">
-          <h2>Aura Pro ESP32 Wiring &amp; Pinout</h2>
+          <h2>ESP32 Wiring &amp; Pinout</h2>
           <p>Supported data pins, power wiring safety, and AP mode setup details.</p>
         </div>
 
