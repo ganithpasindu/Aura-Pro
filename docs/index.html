@@ -6,10 +6,10 @@
 
   <meta name="google-site-verification" content="fGvIPZMZvj9cleIyi0riGRD1csF7w4JrBhOp3AOi9mc" />
   <link rel="canonical" href="https://ganithpasindu.github.io/Aura-Pro/" />
-  
+
   <!-- Google Search SEO Tags -->
-  <title>Aura Pro - Official Website | Smart Ambient Lighting for Windows</title>
-  <meta name="description" content="Aura Pro by Ganith Pasindu is a lightweight, high-performance ambient lighting application for Windows built with Rust. Download and explore features." />
+  <title>Aura Pro</title>
+  <meta name="description" content="Aura Pro is a lightweight, high-performance ambient lighting application for Windows built with Rust. Download and explore features." />
   <meta name="keywords" content="Aura Pro, Aura-Pro, Ganith Pasindu, PC Ambient Lighting, Windows Ambilight, Rust" />
   <meta name="author" content="Ganith Pasindu" />
 
@@ -19,58 +19,447 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ganithpasindu.github.io/Aura-Pro/" />
 
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #0d1117;
-      color: #e6edf3;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      text-align: center;
-    }
-    .container {
-      max-width: 700px;
-      padding: 40px 20px;
-    }
-    h1 {
-      font-size: 3rem;
-      margin-bottom: 10px;
-      background: linear-gradient(90deg, #58a6ff, #bc8cff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    p {
-      font-size: 1.15rem;
-      line-height: 1.6;
-      color: #8b949e;
-    }
-    .btn {
-      display: inline-block;
-      margin-top: 24px;
-      padding: 12px 28px;
-      background-color: #238636;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 600;
-      border-radius: 8px;
-    }
-    .btn:hover {
-      background-color: #2ea043;
-    }
-  </style>
+  <!-- App Icon -->
+  <link rel="icon" type="image/png" href="./images/icon.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- ESP Web Tools -->
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <div class="container">
-    <h1>Aura Pro</h1>
-    <p>
-      Welcome to the official website of <strong>Aura Pro</strong> by <strong>Ganith Pasindu</strong>. 
-      A lightweight, low-overhead PC ambient lighting application for Windows.
-    </p>
-    <a class="btn" href="https://github.com/ganithpasindu/Aura-Pro" target="_blank">View on GitHub</a>
+<body class="light-theme">
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- Soft Light Background Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
   </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="./images/icon.png" alt="Aura Pro Icon" class="brand-icon" />
+        <span>Aura Pro</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle Menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="#download">Download</a>
+        <a href="#gallery">Photos</a>
+        <a href="#flash">Web Flash</a>
+        <a href="#simulator">LED Simulator</a>
+        <a href="#tuning-lab">Tuning Lab</a>
+        <a href="#wiring">Wiring</a>
+        <a href="https://github.com/ganithpasindu/Aura-Pro" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero with Wide Radiating Ambilight & Rotating Center Rings -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <h1 class="hero-title">
+            Smart Ambient Lighting for <span class="gradient-text">Aura Pro</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Welcome to the official website of <strong>Aura Pro</strong> by <strong>Ganith Pasindu</strong>.
+            A lightweight, low-overhead PC ambient lighting application for Windows paired with real-time
+            LED control, calibration, color tuning, and wireless setup.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#download" class="btn btn-primary">Download Aura pro Setup.exe</a>
+            <a href="#flash" class="btn btn-secondary">Web Flash</a>
+            <a href="https://github.com/ganithpasindu/Aura-Pro" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">View on GitHub ↗</a>
+          </div>
+        </div>
+
+        <!-- Larger Monitor Stage with Wide External Ambilight Spread -->
+        <div class="hero-visual reveal" style="--delay: 0.12s;">
+          <div class="monitor-stage">
+            <div class="ambilight-wide-aura" id="ambilight-wide-aura"></div>
+            <div class="ambilight-outer-halo" id="ambilight-outer-halo"></div>
+
+            <div class="pc-monitor">
+              <div class="pc-screen">
+                <div class="screen-color-field" id="screen-color-field"></div>
+
+                <!-- Rotating Color-Shifting Center Rings (No Text) -->
+                <div class="center-spinner-wrap" aria-hidden="true">
+                  <div class="spin-ring ring-outer" id="ring-outer"></div>
+                  <div class="spin-ring ring-mid" id="ring-mid"></div>
+                  <div class="spin-ring ring-inner" id="ring-inner"></div>
+                  <div class="center-core-glow" id="center-core-glow"></div>
+                </div>
+              </div>
+              <div class="monitor-chin">
+                <span class="power-led" id="monitor-power-led"></span>
+              </div>
+            </div>
+
+            <div class="monitor-neck"></div>
+            <div class="monitor-base"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Download Section (Aura_pro_Setup.exe Only) -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Download Windows Installer</h2>
+        </div>
+
+        <div class="release-grid">
+          <div class="card release-card reveal">
+            <div class="card-top">
+              <div>
+                <h3 id="latest-release-title" class="card-title">Aura_pro_Setup.exe</h3>
+                <p id="latest-release-meta" class="muted">Checking latest release...</p>
+              </div>
+              <a id="latest-exe-btn" href="https://github.com/ganithpasindu/Aura-Pro/releases" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Download Aura_pro_Setup.exe
+              </a>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="prev-release-box">
+              <label for="previous-release-select" class="label">Previous Releases</label>
+              <div class="prev-controls">
+                <select id="previous-release-select" class="select">
+                  <option value="">Loading releases...</option>
+                </select>
+                <a id="selected-release-exe-btn" href="https://github.com/ganithpasindu/Aura-Pro/releases" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                  Download Aura_pro_Setup.exe
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card changelog-card reveal" style="--delay: 0.1s;">
+            <div class="card-head-row">
+              <h3>Release Notes</h3>
+              <span id="changelog-tag" class="pill-badge">—</span>
+            </div>
+            <div id="changelog-body" class="changelog-box">
+              <div class="skeleton"></div>
+              <div class="skeleton"></div>
+              <div class="skeleton short"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Horizontal Animated Photos Carousel (Between Download & Web Flash) -->
+    <section id="gallery" class="section section-tint">
+      <div class="container">
+        <div class="section-header carousel-header reveal">
+          <div>
+            <h2>Photos</h2>
+            <p>Slide horizontally through Aura Pro views or click any photo to view full size.</p>
+          </div>
+          <div class="carousel-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="slide-prev-btn" aria-label="Previous Photos">← Prev</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="slide-next-btn" aria-label="Next Photos">Next →</button>
+          </div>
+        </div>
+
+        <div class="h-carousel-viewport reveal" id="h-carousel-viewport">
+          <div class="h-carousel-track" id="h-carousel-track"></div>
+        </div>
+
+        <div class="carousel-dots" id="carousel-dots"></div>
+      </div>
+    </section>
+
+    <!-- 3. ESP32 Web Flasher & .bin Zip Download -->
+    <section id="flash" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Web Flasher</h2>
+          <p>Install firmware directly via USB in Chrome or Edge, or download the firmware <code>.zip</code> archive.</p>
+        </div>
+
+        <div class="card flash-card reveal">
+          <div class="flash-layout">
+            <div class="flash-action-col">
+              <h3>Flash Firmware via USB</h3>
+              <p class="muted">
+                Connect your ESP32 board over USB and use <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on desktop to flash using </code>.
+              </p>
+
+              <div class="flash-cta-row">
+                <esp-web-install-button manifest="./manifest.json">
+                  <button slot="activate" class="btn btn-primary btn-lg">
+                    Connect &amp; Install Firmware
+                  </button>
+                  <span slot="unsupported" class="alert-box">
+                    Web Serial is not supported in this browser. Please use Google Chrome or Microsoft Edge on desktop.
+                  </span>
+                  <span slot="not-allowed" class="alert-box">
+                    Web Serial requires HTTPS or localhost.
+                  </span>
+                </esp-web-install-button>
+
+                <a href="./firmware/firmware.zip" download class="btn btn-secondary btn-lg">
+                  Download .bin Files (.zip)
+                </a>
+              </div>
+            </div>
+
+            <div class="install-steps-col">
+              <h3>Installation Steps</h3>
+              <ol class="steps-list">
+                <li>
+                  <strong>Connect Your ESP32:</strong> Plug your ESP32 into your PC using a USB data cable.
+                </li>
+                <li>
+                  <strong>Select Serial Port:</strong> Click <em>Connect &amp; Install ESP32 Firmware</em> and select the ESP32 COM port.
+                </li>
+                <li>
+                  <strong>Bootloader Mode (If Needed):</strong> Hold the <strong>BOOT</strong> button briefly if connecting stalls.
+                </li>
+                <li>
+                  <strong>Configure Wi-Fi &amp; Pin:</strong> Connect to the <code>Aura Pro</code> Wi-Fi AP (Password: <code>Aura1234</code>) and set your Wi-Fi and GPIO pin.
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive LED Layout & Calibration Simulator -->
+    <section id="simulator" class="section section-tint">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>LED Layout &amp; Calibration Simulator</h2>
+          <p>Preview Top, Bottom, Left, Right LED counts, start corner, direction, and position offset.</p>
+        </div>
+
+        <div class="card sim-card reveal">
+          <div class="sim-grid">
+            <div class="sim-stage">
+              <div class="sim-stage-top">
+                <span class="mono" id="sim-total-readout">Total: 60 LEDs</span>
+                <span class="mono" id="sim-offset-readout">Offset: +0</span>
+              </div>
+
+              <div class="sim-monitor">
+                <div class="sim-top-row" id="sim-top-row"></div>
+                <div class="sim-mid-row">
+                  <div class="sim-left-col" id="sim-left-col"></div>
+                  <div class="sim-screen-info">
+                    <div class="sim-count-big" id="sim-big-count">60 LEDs</div>
+                    <div class="sim-sub-info mono" id="sim-start-info">Start: Top-Left • CW</div>
+                  </div>
+                  <div class="sim-right-col" id="sim-right-col"></div>
+                </div>
+                <div class="sim-bottom-row" id="sim-bottom-row"></div>
+              </div>
+            </div>
+
+            <div class="sim-controls">
+              <div class="input-grid-4">
+                <label class="ctrl-field">
+                  <span>Top</span>
+                  <input type="number" id="led-top" min="1" max="80" value="20" class="num-input" />
+                </label>
+                <label class="ctrl-field">
+                  <span>Bottom</span>
+                  <input type="number" id="led-bottom" min="0" max="80" value="20" class="num-input" />
+                </label>
+                <label class="ctrl-field">
+                  <span>Left</span>
+                  <input type="number" id="led-left" min="0" max="60" value="10" class="num-input" />
+                </label>
+                <label class="ctrl-field">
+                  <span>Right</span>
+                  <input type="number" id="led-right" min="0" max="60" value="10" class="num-input" />
+                </label>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="label">Start Corner</span>
+                <div class="seg-group" id="start-corner-group">
+                  <button type="button" class="seg-btn active" data-corner="top-left">Top-Left</button>
+                  <button type="button" class="seg-btn" data-corner="top-right">Top-Right</button>
+                  <button type="button" class="seg-btn" data-corner="bottom-right">Bottom-Right</button>
+                  <button type="button" class="seg-btn" data-corner="bottom-left">Bottom-Left</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <span class="label">Direction &amp; Position Offset</span>
+                <div class="calib-row">
+                  <button type="button" id="dir-toggle-btn" class="btn btn-secondary">↻ Clockwise</button>
+                  <button type="button" id="offset-minus-btn" class="btn btn-secondary">Move -</button>
+                  <button type="button" id="offset-plus-btn" class="btn btn-secondary">Move +</button>
+                  <button type="button" id="offset-reset-btn" class="btn btn-ghost">Reset 0</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tuning & Color Calibration Lab (Dynamic Background Color) -->
+    <section id="tuning-lab" class="section tuning-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Tuning &amp; Color Calibration Lab</h2>
+          <p>Adjust Brightness, Gamma, and RGB channels — the background color updates live.</p>
+        </div>
+
+        <div class="card tuning-card reveal">
+          <div class="tuning-grid">
+            <div class="sliders-col">
+              <label class="slider-row">
+                <div class="slider-meta"><span>Brightness</span><span id="val-brightness" class="mono">1.00</span></div>
+                <input type="range" id="sl-brightness" min="0.1" max="1.0" step="0.01" value="1.00" />
+              </label>
+
+              <label class="slider-row">
+                <div class="slider-meta"><span>Gamma</span><span id="val-gamma" class="mono">2.20</span></div>
+                <input type="range" id="sl-gamma" min="1.0" max="3.2" step="0.05" value="2.20" />
+              </label>
+
+              <label class="slider-row">
+                <div class="slider-meta"><span>Red</span><span id="val-red" class="mono">0.55</span></div>
+                <input type="range" id="sl-red" min="0" max="1.5" step="0.05" value="0.55" />
+              </label>
+
+              <label class="slider-row">
+                <div class="slider-meta"><span>Green</span><span id="val-green" class="mono">0.78</span></div>
+                <input type="range" id="sl-green" min="0" max="1.5" step="0.05" value="0.78" />
+              </label>
+
+              <label class="slider-row">
+                <div class="slider-meta"><span>Blue</span><span id="val-blue" class="mono">1.00</span></div>
+                <input type="range" id="sl-blue" min="0" max="1.5" step="0.05" value="1.00" />
+              </label>
+
+              <div class="tuning-actions">
+                <button type="button" id="reset-tuning-btn" class="btn btn-secondary">Reset Defaults</button>
+                <span class="rgb-pill mono" id="tuning-rgb-text">RGB(193, 227, 255)</span>
+              </div>
+            </div>
+
+            <div class="tuning-info-col">
+              <h3>Live Background Response</h3>
+              <p class="muted">
+                Every change to <strong>Brightness</strong>, <strong>Gamma</strong>, and <strong>Red / Green / Blue</strong>
+                immediately shifts the section background to preview your calibrated color balance.
+              </p>
+              <ul class="clean-list">
+                <li><strong>Gamma 2.20:</strong> Smooths mid-tone luminance on addressable LED strips.</li>
+                <li><strong>Channel Gains:</strong> Fine-tune individual RGB channels to match your display whites.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESP32 Wiring & Pinout -->
+    <section id="wiring" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>ESP32 Wiring &amp; Pinout</h2>
+          <p>Supported data pins, power wiring safety, and AP mode setup details.</p>
+        </div>
+
+        <div class="info-grid">
+          <div class="card reveal">
+            <h3>Supported GPIO Data Pins</h3>
+            <div class="pin-pills">
+              <span class="pin-chip">GPIO 2</span>
+              <span class="pin-chip">GPIO 4</span>
+              <span class="pin-chip">GPIO 5</span>
+              <span class="pin-chip">GPIO 13</span>
+              <span class="pin-chip">GPIO 14</span>
+              <span class="pin-chip">GPIO 15</span>
+              <span class="pin-chip">GPIO 16</span>
+              <span class="pin-chip">GPIO 17</span>
+              <span class="pin-chip active-pin">GPIO 18</span>
+              <span class="pin-chip">GPIO 19</span>
+            </div>
+            <ul class="clean-list">
+              <li>Add a <strong>220Ω–470Ω</strong> series resistor on the LED data line.</li>
+              <li>Connect <strong>ESP32 GND</strong> and <strong>5V LED PSU GND</strong> together.</li>
+              <li>Power larger LED strips directly from a dedicated 5V power supply.</li>
+            </ul>
+          </div>
+
+          <div class="card reveal" style="--delay: 0.1s;">
+            <h3>AP Mode &amp; Network Setup</h3>
+            <ul class="clean-list">
+              <li><strong>AP SSID:</strong> <code>Aura Pro</code></li>
+              <li><strong>AP Password:</strong> <code>Aura1234</code></li>
+              <li><strong>Setup IP:</strong> <code>192.168.4.1</code></li>
+              <li><strong>Note:</strong> Connect your PC to <code>Aura Pro</code> during initial setup, then join your home/office Wi-Fi network.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with Expandable GitHub License -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-brand-row">
+            <img src="./images/icon.png" alt="Aura Pro Icon" class="footer-icon" />
+            <strong>Aura Pro</strong>
+          </div>
+          <span>PC Ambient Lighting • Ganith Pasindu</span>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/ganithpasindu/Aura-Pro" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a>
+          <a href="https://github.com/ganithpasindu/Aura-Pro/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a>
+        </div>
+      </div>
+
+      <details class="license-details" id="github-license-details">
+        <summary class="license-summary">License</summary>
+        <div class="license-body">
+          <pre id="github-license-text" class="license-pre">Loading LICENSE from ganithpasindu/Aura-Pro...</pre>
+        </div>
+      </details>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
+    <div class="lightbox-box">
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
