@@ -1,6 +1,6 @@
 {
   "name": "ESP32 Firmware",
-  "version": "2.1.0",
+  "version": "1.9.0",
   "new_install_prompt_erase": true,
   "builds": [
     {
