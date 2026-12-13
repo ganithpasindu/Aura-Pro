@@ -1,6 +1,6 @@
 {
   "name": "ESP32 Firmware",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "home_assistant_domain": "esphome",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 10,
@@ -8,10 +8,7 @@
     {
       "chipFamily": "ESP32",
       "parts": [
-        { "path": "firmware/esp32.ino.bootloader.bin", "offset": 4096 },
-        { "path": "firmware/esp32.ino.partitions.bin", "offset": 32768 },
-        { "path": "firmware/boot_app0.bin", "offset": 57344 },
-        { "path": "firmware/esp32.ino.bin", "offset": 65536 }
+        { "path": "firmware/esp32.ino.merged.bin", "offset": 0 },
       ]
     }
   ]
