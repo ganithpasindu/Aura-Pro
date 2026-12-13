@@ -1,21 +1,21 @@
 {
   "name": "ESP32 Firmware",
-  "version": "1.9.0",
+  "version": "1.0.0",
   "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32",
       "parts": [
         {
-          "path": ".firmware/esp32.ino.bootloader.bin",
+          "path": "firmware/esp32.ino.bootloader.bin",
           "offset": 4096
         },
         {
-          "path": ".firmware/esp32.ino.partitions.bin",
+          "path": "firmware/esp32.ino.partitions.bin",
           "offset": 32768
         },
         {
-          "path": ".firmware/esp32.ino.bin",
+          "path": "firmware/esp32.ino.bin",
           "offset": 65536
         }
       ]
