@@ -9,7 +9,7 @@
         { "path": "firmware/esp32.ino.bootloader.bin", "offset": 4096 },
         { "path": "firmware/esp32.ino.partitions.bin", "offset": 32768 },
         { "path": "firmware/boot_app0.bin", "offset": 57344 },
-        { "path": "firmware/esp32.ino.bin.bin", "offset": 65536 }
+        { "path": "firmware/esp32.bin", "offset": 65536 }
       ]
     }
   ]
