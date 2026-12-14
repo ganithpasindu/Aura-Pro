@@ -1,23 +1,14 @@
 {
-  "name": "ESP32 Firmware",
-  "version": "1.0.0",
+  "name": "Aura Pro",
+  "version": "2.1.0",
   "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32",
       "parts": [
-        {
-          "path": ".firmware/esp32.ino.bootloader.bin",
-          "offset": 4096
-        },
-        {
-          "path": ".firmware/esp32.ino.partitions.bin",
-          "offset": 32768
-        },
-        {
-          "path": ".firmware/esp32.ino.bin",
-          "offset": 65536
-        }
+        { "path": "firmware/esp32.ino.bootloader.bin", "offset": 4096 },
+        { "path": "firmware/esp32.ino.partitions.bin", "offset": 32768 },
+        { "path": "firmware/esp32.ino.bin", "offset": 65536 }
       ]
     }
   ]
