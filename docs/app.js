@@ -226,19 +226,15 @@ function markdownToHtml(md) {
   return out;
 }
 
-/* Find any setup .exe regardless of version suffix (e.g. Aura_pro_Setup_2.1.0.exe or Aura_pro_Setup.exe) */
+/* Match Aura_pro_Setup_<version>.exe (or Aura_pro_Setup.exe) where only version changes */
 function findAuraSetupExe(release) {
   if (!release || !Array.isArray(release.assets)) return null;
 
-  const exeAssets = release.assets.filter(
-    (a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe")
-  );
-  if (!exeAssets.length) return null;
-
+  const setupRegex = /^aura_pro_setup(?:_[0-9]+(?:\.[0-9a-zA-Z-]+)*)?\.exe$/i;
   return (
-    exeAssets.find((a) => a.name.toLowerCase().includes("aura_pro_setup")) ||
-    exeAssets.find((a) => a.name.toLowerCase().includes("setup")) ||
-    exeAssets[0]
+    release.assets.find(
+      (a) => typeof a.name === "string" && setupRegex.test(a.name.trim())
+    ) || null
   );
 }
 
