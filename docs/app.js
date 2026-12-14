@@ -226,13 +226,19 @@ function markdownToHtml(md) {
   return out;
 }
 
-/* Only Aura_pro_Setup.exe */
+/* Find any setup .exe regardless of version suffix (e.g. Aura_pro_Setup_2.1.0.exe or Aura_pro_Setup.exe) */
 function findAuraSetupExe(release) {
   if (!release || !Array.isArray(release.assets)) return null;
+
+  const exeAssets = release.assets.filter(
+    (a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe")
+  );
+  if (!exeAssets.length) return null;
+
   return (
-    release.assets.find(
-      (a) => a.name.toLowerCase() === TARGET_EXE_NAME.toLowerCase()
-    ) || null
+    exeAssets.find((a) => a.name.toLowerCase().includes("aura_pro_setup")) ||
+    exeAssets.find((a) => a.name.toLowerCase().includes("setup")) ||
+    exeAssets[0]
   );
 }
 
@@ -264,12 +270,13 @@ function renderPrimaryRelease(rel) {
   const tag = rel.tag_name || "";
   const date = rel.published_at ? formatDate(rel.published_at) : "";
   const exe = findAuraSetupExe(rel);
+  const displayName = exe ? exe.name : TARGET_EXE_NAME;
 
-  document.getElementById("latest-release-title").textContent = TARGET_EXE_NAME;
+  document.getElementById("latest-release-title").textContent = displayName;
   document.getElementById("latest-release-meta").textContent = [
     tag,
     date ? `Published ${date}` : "",
-    exe ? formatBytes(exe.size) : `${TARGET_EXE_NAME} not found in release`
+    exe ? formatBytes(exe.size) : "Setup .exe not found in release"
   ]
     .filter(Boolean)
     .join(" • ");
@@ -277,7 +284,7 @@ function renderPrimaryRelease(rel) {
   const mainBtn = document.getElementById("latest-exe-btn");
   if (exe) {
     mainBtn.href = exe.browser_download_url;
-    mainBtn.textContent = `Download ${TARGET_EXE_NAME}`;
+    mainBtn.textContent = `Download ${exe.name}`;
   } else {
     mainBtn.href = rel.html_url || RELEASES_URL;
     mainBtn.textContent = "Open Release ↗";
@@ -305,7 +312,7 @@ function populateReleaseDropdown(releases) {
     const exe = findAuraSetupExe(r);
     if (exe) {
       exeBtn.href = exe.browser_download_url;
-      exeBtn.textContent = `Download ${TARGET_EXE_NAME} (${formatBytes(exe.size)})`;
+      exeBtn.textContent = `Download ${exe.name} (${formatBytes(exe.size)})`;
     } else {
       exeBtn.href = r.html_url || RELEASES_URL;
       exeBtn.textContent = "Open Release ↗";
