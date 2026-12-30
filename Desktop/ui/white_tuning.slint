@@ -1,0 +1,82 @@
+import { HorizontalBox, VerticalBox, Slider, Button } from "std-widgets.slint";
+
+export component WhiteTuningOverlay inherits Rectangle {
+    in property <bool> active: false;
+    in property <int> r-gain-pct: 100;
+    in property <int> g-gain-pct: 100;
+    in property <int> b-gain-pct: 100;
+
+    callback close-white-screen();
+    callback rgb-gains-changed(int, int, int);
+
+    visible: root.active;
+    // Pure white full-screen background for accurate color/white balance
+    background: #ffffff;
+
+    Rectangle {
+        x: 24px;
+        y: 24px;
+        width: 340px;
+        background: #18181be6;
+        border-radius: 8px;
+
+        VerticalBox {
+            padding: 14px;
+            spacing: 8px;
+
+            Text {
+                text: "Full-Screen White Balance";
+                color: #ffffff;
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            Text {
+                text: "Red: " + root.r-gain-pct + "%";
+                color: #fca5a5;
+                font-size: 12px;
+            }
+            Slider {
+                minimum: 0;
+                maximum: 150;
+                value: root.r-gain-pct;
+                changed(v) => {
+                    root.rgb-gains-changed(Math.round(v), root.g-gain-pct, root.b-gain-pct);
+                }
+            }
+
+            Text {
+                text: "Green: " + root.g-gain-pct + "%";
+                color: #86efac;
+                font-size: 12px;
+            }
+            Slider {
+                minimum: 0;
+                maximum: 150;
+                value: root.g-gain-pct;
+                changed(v) => {
+                    root.rgb-gains-changed(root.r-gain-pct, Math.round(v), root.b-gain-pct);
+                }
+            }
+
+            Text {
+                text: "Blue: " + root.b-gain-pct + "%";
+                color: #93c5fd;
+                font-size: 12px;
+            }
+            Slider {
+                minimum: 0;
+                maximum: 150;
+                value: root.b-gain-pct;
+                changed(v) => {
+                    root.rgb-gains-changed(root.r-gain-pct, root.g-gain-pct, Math.round(v));
+                }
+            }
+
+            Button {
+                text: "Exit Full-Screen White Balance";
+                clicked => { root.close-white-screen(); }
+            }
+        }
+    }
+}

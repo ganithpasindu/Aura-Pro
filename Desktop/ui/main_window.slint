@@ -1,0 +1,435 @@
+import { AppTheme } from "theme.slint";
+import { DashboardView } from "dashboard.slint";
+import { LedSetupView } from "led_setup.slint";
+import { CalibrationView, LedPreviewItem } from "calibration.slint";
+import { SettingsView } from "settings.slint";
+import { SetupWizardView } from "setup_wizard.slint";
+import { WhatsNewView } from "whats_new.slint";
+import { DockNavBar } from "dock_bar.slint";
+import { ControllerTabView } from "controller_tab.slint";
+import { ColorTabView } from "color_tab.slint";
+import { AddTabView } from "add_tab.slint";
+import { PinManagerView, PinProfileItem, PinRowItem } from "pin_manager.slint";
+
+export component AppWindow inherits Window {
+    title: "Aura Pro";
+    in-out property <image> app-icon;
+    icon: @image-url("../assets/icon.png");
+    preferred-width: 800px;
+    preferred-height: 450px;
+    min-width: 0px;
+    min-height: 0px;
+    background: AppTheme.bg-canvas;
+
+    in property <string> screen: "dashboard";
+    in-out property <int> dock-active-index: 3;
+    in property <string> controller-status: "Controller Disconnected";
+    in property <bool> controller-connected: false;
+    in property <bool> controller-searching: false;
+    in property <string> status-msg: "Ready";
+    in property <bool> in-initial-setup: false;
+
+    in property <string> old-version-str: "";
+    in property <string> new-version-str: "1.9.0";
+    in property <string> release-notes-str: "";
+
+    in property <string> control-state: "off";
+    in property <bool> is-streaming: false;
+    in property <int> total-leds: 60;
+    in property <int> top-leds: 20;
+    in property <int> bottom-leds: 20;
+    in property <int> left-leds: 10;
+    in property <int> right-leds: 10;
+    in property <string> start-corner: "Top-Left";
+    in property <string> direction: "clockwise";
+    in property <string> direction-symbol: "↻";
+
+    in property <[string]> display-names: ["Display 1"];
+    in-out property <int> selected-display-idx: 0;
+    in property <[string]> pin-option-labels: ["GPIO 18"];
+    in-out property <int> selected-pin-option-idx: 0;
+    in property <string> pin-warning-msg: "";
+    in-out property <string> editing-side-label: "";
+    in-out property <string> side-input-text: "";
+
+    in property <int> active-led: 1;
+    in property <[LedPreviewItem]> top-items: [];
+    in property <[LedPreviewItem]> bottom-items: [];
+    in property <[LedPreviewItem]> left-items: [];
+    in property <[LedPreviewItem]> right-items: [];
+    in property <float> active-offset: 0.0;
+    in property <string> offset-text: "+0.000";
+
+    in-out property <float> brightness: 1.0;
+    in-out property <float> gamma: 2.2;
+    in-out property <float> wb-r: 1.0;
+    in-out property <float> wb-g: 1.0;
+    in-out property <float> wb-b: 1.0;
+    in-out property <bool> tuning-fullscreen: false;
+
+    in property <string> pm-view-mode: "list";
+    in property <string> pm-form-title: "Add Pin";
+    in property <[string]> pm-safe-pin-labels: ["GPIO 4", "GPIO 16", "GPIO 17", "GPIO 18", "GPIO 21", "GPIO 23"];
+    in property <string> pm-pool-badge-text: "Pins: G4, G16, G17, G18, G21, G23";
+    in property <[PinProfileItem]> pm-profiles: [];
+    in-out property <string> pm-draft-name: "";
+    in-out property <[PinRowItem]> pm-draft-rows: [];
+    in property <string> pm-error-msg: "";
+    in property <string> pm-info-msg: "";
+
+    in property <bool> app-checking: false;
+    in property <bool> app-checked-once: false;
+    in property <bool> app-update-available: false;
+    in property <string> app-available-version: "";
+    in property <bool> app-updating: false;
+    in property <bool> app-downloaded-ready: false;
+    in property <float> app-update-progress: 0.0;
+    in property <string> app-update-status: "";
+    in-out property <bool> startup-enabled: false;
+    in property <string> version-str: "Version 1.9.0";
+    in-out property <bool> confirm-reset-open: false;
+    in property <string> developer-name: "Ganith Pasindu";
+    in property <string> github-repo-url: "https://github.com/ganithpasindu/Aura-Pro";
+    in property <string> license-name: "MIT License";
+    in property <string> license-summary: "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction.";
+
+    in property <bool> controller-checking: false;
+    in property <bool> controller-update-available: false;
+    in property <string> controller-available-version: "";
+    in property <string> controller-status-detail: "Click Check Update to inspect controller firmware.";
+    in property <bool> controller-updating: false;
+    in property <int> controller-elapsed-secs: 0;
+    in property <float> controller-dl-progress: 0.0;
+    in property <float> controller-flash-progress: 0.0;
+
+    in property <string> ap-ssid: "Aura Pro";
+    in property <string> ap-pass: "Aura1234";
+    in property <bool> wifi-scanning: false;
+    in property <bool> setup-submitting: false;
+    in property <[string]> wifi-labels: [];
+    in-out property <int> selected-wifi-idx: -1;
+    in-out property <string> manual-ssid: "";
+    in-out property <string> wifi-password: "";
+    in-out property <bool> show-password: false;
+
+    property <bool> blink-phase: false;
+
+    Timer {
+        interval: 350ms;
+        running: root.controller-searching;
+        triggered => {
+            root.blink-phase = !root.blink-phase;
+        }
+    }
+
+    callback dismiss-whats-new();
+
+    callback search-controller();
+    callback set-control-state(string);
+    callback brightness-changed();
+    callback dock-item-selected(int);
+    callback open-led-setup();
+    callback open-color();
+    callback open-pin-manager();
+    callback open-settings();
+    callback open-dashboard();
+    callback trigger-reset();
+
+    callback refresh-displays();
+    callback display-selected(int);
+    callback pin-option-selected(int);
+    callback begin-edit-side(string);
+    callback apply-side-edit();
+    callback cancel-side-edit();
+    callback set-start-corner(string);
+    callback set-direction(string);
+    callback open-calibration();
+
+    callback select-led(int);
+    callback prev-led();
+    callback next-led();
+    callback move-minus();
+    callback move-plus();
+    callback back-from-calibration();
+    callback exit-calibration();
+
+    callback tuning-changed();
+    callback reset-tuning();
+    callback toggle-fullscreen();
+
+    callback pm-open-add-pin();
+    callback pm-edit-profile(string);
+    callback pm-delete-profile(string);
+    callback pm-back-to-list();
+    callback pm-draft-name-changed(string);
+    callback pm-add-row();
+    callback pm-remove-row(int);
+    callback pm-row-pin-changed(int, int);
+    callback pm-row-input-changed(int, string);
+    callback pm-save-profile();
+
+    callback check-app-update();
+    callback download-app-update();
+    callback install-app-update();
+    callback toggle-startup(bool);
+
+    callback check-controller-update();
+    callback start-controller-update();
+    callback open-esp32-web-flash();
+
+    callback copy-ap-pass();
+    callback next-from-ap();
+    callback scan-wifi();
+    callback back-to-ap();
+    callback submit-setup();
+    callback back-to-wifi();
+    callback finish-reconnect();
+
+    property <bool> chrome-visible: root.screen != "calibration" && !root.tuning-fullscreen;
+    property <bool> show-locked-dock: root.chrome-visible
+        && root.screen != "setup-ap"
+        && root.screen != "setup-wifi"
+        && root.screen != "setup-reconnect"
+        && root.screen != "whats-new";
+
+    VerticalLayout {
+        padding-top: root.chrome-visible ? 8px : 0px;
+        padding-left: root.chrome-visible ? 10px : 0px;
+        padding-right: root.chrome-visible ? 10px : 0px;
+        padding-bottom: root.show-locked-dock ? 0px : (root.chrome-visible ? 8px : 0px);
+        spacing: root.chrome-visible ? 4px : 0px;
+
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+            background: transparent;
+
+            if root.screen == "whats-new" : WhatsNewView {
+                width: parent.width;
+                height: parent.height;
+                old-version: root.old-version-str;
+                new-version: root.new-version-str;
+                release-notes: root.release-notes-str;
+                continue-clicked => { root.dismiss-whats-new(); }
+            }
+
+            if root.screen == "dashboard" : DashboardView {
+                width: parent.width;
+                height: parent.height;
+                control-state: root.control-state;
+                is-streaming: root.is-streaming;
+                total-leds: root.total-leds;
+                top-leds: root.top-leds;
+                bottom-leds: root.bottom-leds;
+                left-leds: root.left-leds;
+                right-leds: root.right-leds;
+                start-corner: root.start-corner;
+                direction-symbol: root.direction-symbol;
+                brightness <=> root.brightness;
+                set-control-state(s) => { root.set-control-state(s); }
+                brightness-changed => { root.brightness-changed(); }
+            }
+
+            if root.screen == "led-setup" : LedSetupView {
+                width: parent.width;
+                height: parent.height;
+                display-names: root.display-names;
+                selected-display-idx <=> root.selected-display-idx;
+                pin-option-labels: root.pin-option-labels;
+                selected-pin-option-idx <=> root.selected-pin-option-idx;
+                pin-warning-msg: root.pin-warning-msg;
+                top-leds: root.top-leds;
+                bottom-leds: root.bottom-leds;
+                left-leds: root.left-leds;
+                right-leds: root.right-leds;
+                total-leds: root.total-leds;
+                start-corner: root.start-corner;
+                direction: root.direction;
+                in-initial-setup: root.in-initial-setup;
+                editing-side-label <=> root.editing-side-label;
+                side-input-text <=> root.side-input-text;
+                refresh-displays => { root.refresh-displays(); }
+                display-selected(i) => { root.display-selected(i); }
+                pin-option-selected(i) => { root.pin-option-selected(i); }
+                begin-edit-side(s) => { root.begin-edit-side(s); }
+                apply-side-edit => { root.apply-side-edit(); }
+                cancel-side-edit => { root.cancel-side-edit(); }
+                set-start-corner(c) => { root.set-start-corner(c); }
+                set-direction(d) => { root.set-direction(d); }
+                back-clicked => { root.open-dashboard(); }
+                open-calibration => { root.open-calibration(); }
+            }
+
+            if root.screen == "calibration" : CalibrationView {
+                width: 100%;
+                height: 100%;
+                active-led: root.active-led;
+                total-leds: root.total-leds;
+                top-items: root.top-items;
+                bottom-items: root.bottom-items;
+                left-items: root.left-items;
+                right-items: root.right-items;
+                start-corner: root.start-corner;
+                direction: root.direction;
+                active-offset: root.active-offset;
+                offset-text: root.offset-text;
+                in-initial-setup: root.in-initial-setup;
+                select-led(idx) => { root.select-led(idx); }
+                prev-led => { root.prev-led(); }
+                next-led => { root.next-led(); }
+                move-minus => { root.move-minus(); }
+                move-plus => { root.move-plus(); }
+                back-clicked => { root.back-from-calibration(); }
+                exit-clicked => { root.exit-calibration(); }
+                open-white-tuning => { root.open-color(); }
+            }
+
+            if root.screen == "color" : ColorTabView {
+                width: parent.width;
+                height: parent.height;
+                brightness <=> root.brightness;
+                gamma <=> root.gamma;
+                wb-r <=> root.wb-r;
+                wb-g <=> root.wb-g;
+                wb-b <=> root.wb-b;
+                is-fullscreen <=> root.tuning-fullscreen;
+                tuning-changed => { root.tuning-changed(); }
+                reset-tuning => { root.reset-tuning(); }
+                toggle-fullscreen => { root.toggle-fullscreen(); }
+            }
+
+            if root.screen == "pin-manager" : PinManagerView {
+                width: parent.width;
+                height: parent.height;
+                view-mode: root.pm-view-mode;
+                form-title: root.pm-form-title;
+                safe-pin-labels: root.pm-safe-pin-labels;
+                pool-badge-text: root.pm-pool-badge-text;
+                profiles: root.pm-profiles;
+                draft-name <=> root.pm-draft-name;
+                draft-rows: root.pm-draft-rows;
+                error-msg: root.pm-error-msg;
+                info-msg: root.pm-info-msg;
+                open-add-pin => { root.pm-open-add-pin(); }
+                edit-profile(id) => { root.pm-edit-profile(id); }
+                delete-profile(id) => { root.pm-delete-profile(id); }
+                back-to-list => { root.pm-back-to-list(); }
+                draft-name-changed(t) => { root.pm-draft-name-changed(t); }
+                add-row => { root.pm-add-row(); }
+                remove-row(idx) => { root.pm-remove-row(idx); }
+                row-pin-changed(idx, p) => { root.pm-row-pin-changed(idx, p); }
+                row-input-changed(idx, v) => { root.pm-row-input-changed(idx, v); }
+                save-profile => { root.pm-save-profile(); }
+            }
+
+            if root.screen == "settings" : SettingsView {
+                width: parent.width;
+                height: parent.height;
+                version-str: root.version-str;
+                app-checking: root.app-checking;
+                app-checked-once: root.app-checked-once;
+                app-update-available: root.app-update-available;
+                app-available-version: root.app-available-version;
+                app-updating: root.app-updating;
+                app-downloaded-ready: root.app-downloaded-ready;
+                app-update-progress: root.app-update-progress;
+                app-update-status: root.app-update-status;
+                startup-enabled <=> root.startup-enabled;
+                confirm-reset-open <=> root.confirm-reset-open;
+                developer-name: root.developer-name;
+                github-repo-url: root.github-repo-url;
+                license-name: root.license-name;
+                license-summary: root.license-summary;
+                check-app-update => { root.check-app-update(); }
+                download-app-update => { root.download-app-update(); }
+                install-app-update => { root.install-app-update(); }
+                toggle-startup(en) => { root.toggle-startup(en); }
+                confirm-reset => { root.trigger-reset(); }
+            }
+
+            if root.screen == "controller" || root.screen == "esp32" : ControllerTabView {
+                width: parent.width;
+                height: parent.height;
+                controller-checking: root.controller-checking;
+                controller-update-available: root.controller-update-available;
+                controller-available-version: root.controller-available-version;
+                controller-status-detail: root.controller-status-detail;
+                controller-updating: root.controller-updating;
+                controller-elapsed-secs: root.controller-elapsed-secs;
+                controller-dl-progress: root.controller-dl-progress;
+                controller-flash-progress: root.controller-flash-progress;
+                check-controller-update => { root.check-controller-update(); }
+                start-controller-update => { root.start-controller-update(); }
+                open-esp32-web-flash => { root.open-esp32-web-flash(); }
+            }
+
+            if root.screen == "add" : AddTabView {
+                width: parent.width;
+                height: parent.height;
+            }
+
+            if root.screen == "setup-ap" || root.screen == "setup-wifi" || root.screen == "setup-reconnect" : SetupWizardView {
+                width: parent.width;
+                height: parent.height;
+                step: root.screen == "setup-ap" ? "ap" :
+                      root.screen == "setup-wifi" ? "wifi" : "reconnect";
+                ap-ssid: root.ap-ssid;
+                ap-pass: root.ap-pass;
+                wifi-scanning: root.wifi-scanning;
+                setup-submitting: root.setup-submitting;
+                wifi-labels: root.wifi-labels;
+                selected-wifi-idx <=> root.selected-wifi-idx;
+                manual-ssid <=> root.manual-ssid;
+                wifi-password <=> root.wifi-password;
+                show-password <=> root.show-password;
+                copy-ap-pass => { root.copy-ap-pass(); }
+                next-from-ap => { root.next-from-ap(); }
+                scan-wifi => { root.scan-wifi(); }
+                back-to-ap => { root.back-to-ap(); }
+                submit-setup => { root.submit-setup(); }
+                back-to-wifi => { root.back-to-wifi(); }
+                finish-reconnect => { root.finish-reconnect(); }
+            }
+
+            if root.chrome-visible && root.screen != "setup-ap" && root.screen != "setup-wifi" : Rectangle {
+                x: max(8px, parent.width - self.width - 6px);
+                y: 4px;
+                width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-blue;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    enabled: !root.controller-searching;
+                    mouse-cursor: pointer;
+                    clicked => { root.search-controller(); }
+                }
+
+                Rectangle {
+                    width: 12px;
+                    height: 12px;
+                    border-radius: 6px;
+                    background: root.controller-connected
+                        ? AppTheme.status-connected
+                        : AppTheme.status-disconnected;
+                    opacity: root.controller-searching ? (root.blink-phase ? 1.0 : 0.2) : 1.0;
+
+                    animate opacity {
+                        duration: 180ms;
+                        easing: ease-in-out;
+                    }
+                }
+            }
+        }
+
+        if root.show-locked-dock : DockNavBar {
+            active-index <=> root.dock-active-index;
+            notch-backdrop-color: AppTheme.bg-canvas;
+            item-selected(idx) => { root.dock-item-selected(idx); }
+        }
+    }
+}

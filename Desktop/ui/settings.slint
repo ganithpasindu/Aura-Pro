@@ -1,0 +1,529 @@
+import { ScrollView } from "std-widgets.slint";
+import { AppTheme } from "theme.slint";
+
+export component SettingsView inherits Rectangle {
+    in property <string> version-str: "Version 2.1.0";
+    in property <bool> app-checking: false;
+    in property <bool> app-checked-once: false;
+    in property <bool> app-update-available: false;
+    in property <string> app-available-version: "";
+    in property <bool> app-updating: false;
+    in property <bool> app-downloaded-ready: false;
+    in property <float> app-update-progress: 0.0;
+    in property <string> app-update-status: "";
+    in-out property <bool> startup-enabled: false;
+    in-out property <bool> confirm-reset-open: false;
+
+    in property <string> developer-name: "Ganith Pasindu";
+    in property <string> github-repo-url: "https://github.com/ganithpasindu/Aura-Pro";
+    in property <string> license-name: "MIT License";
+    in property <string> license-summary: "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction.";
+
+    callback check-app-update();
+    callback download-app-update();
+    callback install-app-update();
+    callback toggle-startup(bool);
+    callback confirm-reset();
+
+    background: AppTheme.bg-canvas;
+
+    ScrollView {
+        width: 100%;
+        height: 100%;
+
+        VerticalLayout {
+            padding: AppTheme.pad-page;
+            spacing: AppTheme.gap-md;
+
+            // Header Card
+            Rectangle {
+                border-radius: AppTheme.radius-lg;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-card;
+
+                HorizontalLayout {
+                    padding: AppTheme.pad-card;
+                    alignment: space-between;
+
+                    VerticalLayout {
+                        spacing: 3px;
+                        horizontal-stretch: 1;
+
+                        Text {
+                            text: "Settings";
+                            font-size: 19px;
+                            font-weight: 700;
+                            color: AppTheme.text-primary;
+                        }
+
+                        Text {
+                            text: "App updates, Windows startup, licensing, and setup options.";
+                            font-size: 12px;
+                            color: AppTheme.text-subtle;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    Rectangle {
+                        height: 26px;
+                        border-radius: AppTheme.radius-pill;
+                        background: AppTheme.primary-soft;
+                        border-width: 1px;
+                        border-color: AppTheme.primary-border;
+
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+
+                            Text {
+                                text: root.version-str;
+                                font-size: 11px;
+                                font-weight: 700;
+                                color: AppTheme.primary-dark;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // App Updates Card (Check first -> reveal Download & Install only when available)
+            Rectangle {
+                border-radius: AppTheme.radius-lg;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-blue;
+
+                VerticalLayout {
+                    padding: AppTheme.pad-card;
+                    spacing: 12px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+
+                        Text {
+                            text: "Application Updates";
+                            font-size: 15px;
+                            font-weight: 700;
+                            color: AppTheme.text-primary;
+                            vertical-alignment: center;
+                        }
+
+                        if root.app-update-available && root.app-available-version != "": Rectangle {
+                            height: 24px;
+                            border-radius: AppTheme.radius-pill;
+                            background: AppTheme.primary-soft;
+                            border-width: 1px;
+                            border-color: AppTheme.primary-border;
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+
+                                Text {
+                                    text: "New: " + root.app-available-version;
+                                    font-size: 11px;
+                                    font-weight: 700;
+                                    color: AppTheme.primary-dark;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+
+                        Rectangle {
+                            width: 136px;
+                            height: 36px;
+                            border-radius: 8px;
+                            background: AppTheme.primary;
+                            border-width: 1px;
+                            border-color: AppTheme.primary-dark;
+                            opacity: (root.app-checking || root.app-updating) ? 0.55 : 1.0;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                enabled: !root.app-checking && !root.app-updating;
+                                mouse-cursor: self.enabled ? pointer : default;
+                                clicked => { root.check-app-update(); }
+                            }
+
+                            Text {
+                                text: root.app-checking ? "Checking..." : "Check Update";
+                                color: AppTheme.text-on-accent;
+                                font-size: 12px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if root.app-update-available || root.app-updating || root.app-downloaded-ready: Rectangle {
+                            width: 130px;
+                            height: 36px;
+                            border-radius: 8px;
+                            background: (root.app-update-available && !root.app-downloaded-ready) ? AppTheme.primary : AppTheme.surface-muted;
+                            border-width: 1px;
+                            border-color: (root.app-update-available && !root.app-downloaded-ready) ? AppTheme.primary-dark : AppTheme.border-default;
+                            opacity: (!root.app-update-available || root.app-updating || root.app-checking || root.app-downloaded-ready) ? 0.65 : 1.0;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                enabled: root.app-update-available && !root.app-updating && !root.app-checking && !root.app-downloaded-ready;
+                                mouse-cursor: self.enabled ? pointer : default;
+                                clicked => { root.download-app-update(); }
+                            }
+
+                            Text {
+                                text: root.app-updating ? "Downloading..." : (root.app-downloaded-ready ? "Downloaded" : "Download");
+                                color: (root.app-update-available && !root.app-downloaded-ready) ? AppTheme.text-on-accent : AppTheme.text-secondary;
+                                font-size: 12px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if root.app-downloaded-ready: Rectangle {
+                            width: 124px;
+                            height: 36px;
+                            border-radius: 8px;
+                            background: AppTheme.status-connected;
+                            opacity: root.app-updating ? 0.65 : 1.0;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                enabled: root.app-downloaded-ready && !root.app-updating;
+                                mouse-cursor: self.enabled ? pointer : default;
+                                clicked => { root.install-app-update(); }
+                            }
+
+                            Text {
+                                text: "Install";
+                                color: AppTheme.text-on-accent;
+                                font-size: 12px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    if root.app-updating: VerticalLayout {
+                        spacing: 4px;
+
+                        Text {
+                            text: "Download Progress: " + Math.round(root.app-update-progress * 100) + "%";
+                            font-size: 12px;
+                            color: AppTheme.text-secondary;
+                        }
+
+                        Rectangle {
+                            height: 8px;
+                            border-radius: 4px;
+                            background: AppTheme.track-bg;
+
+                            Rectangle {
+                                x: 0px;
+                                width: max(0px, min(parent.width, root.app-update-progress * parent.width));
+                                height: 8px;
+                                border-radius: 4px;
+                                background: AppTheme.primary;
+                            }
+                        }
+                    }
+
+                    if root.app-checked-once && !root.app-checking && !root.app-update-available && !root.app-updating && !root.app-downloaded-ready: Rectangle {
+                        border-radius: 8px;
+                        background: AppTheme.surface-muted;
+                        border-width: 1px;
+                        border-color: AppTheme.border-subtle;
+                        min-height: 34px;
+
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+
+                            Text {
+                                text: root.app-update-status != "" ? root.app-update-status : "No updates available.";
+                                font-size: 12px;
+                                font-weight: 600;
+                                color: AppTheme.text-secondary;
+                                vertical-alignment: center;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Windows Startup Card
+            Rectangle {
+                border-radius: AppTheme.radius-lg;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-card;
+
+                VerticalLayout {
+                    padding: AppTheme.pad-card;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+
+                        VerticalLayout {
+                            spacing: 3px;
+                            horizontal-stretch: 1;
+
+                            Text {
+                                text: "Run on Windows Startup";
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: AppTheme.text-primary;
+                            }
+
+                            Text {
+                                text: root.startup-enabled
+                                    ? "Enabled — Aura Pro starts automatically when you sign in."
+                                    : "Disabled — Aura Pro starts only when opened manually.";
+                                font-size: 11px;
+                                color: AppTheme.text-subtle;
+                                wrap: word-wrap;
+                            }
+                        }
+
+                        Rectangle {
+                            width: 118px;
+                            height: 34px;
+                            border-radius: AppTheme.radius-pill;
+                            background: root.startup-enabled ? AppTheme.status-connected-bg : AppTheme.track-bg;
+                            border-width: 1px;
+                            border-color: root.startup-enabled ? AppTheme.status-connected : AppTheme.border-default;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.startup-enabled = !root.startup-enabled;
+                                    root.toggle-startup(root.startup-enabled);
+                                }
+                            }
+
+                            Text {
+                                text: root.startup-enabled ? "Startup: ON" : "Startup: OFF";
+                                font-size: 12px;
+                                font-weight: 700;
+                                color: root.startup-enabled ? AppTheme.status-connected : AppTheme.text-secondary;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Developer & License Card
+            Rectangle {
+                border-radius: AppTheme.radius-lg;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-card;
+
+                VerticalLayout {
+                    padding: AppTheme.pad-card;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+
+                        Text {
+                            text: "Developer & License (GitHub)";
+                            font-size: 14px;
+                            font-weight: 700;
+                            color: AppTheme.text-primary;
+                        }
+
+                        Text {
+                            text: root.license-name;
+                            font-size: 12px;
+                            font-weight: 700;
+                            color: AppTheme.primary-dark;
+                        }
+                    }
+
+                    Text {
+                        text: "Developer: " + root.developer-name + "  •  Repository: " + root.github-repo-url;
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: AppTheme.text-secondary;
+                        wrap: word-wrap;
+                    }
+
+                    Text {
+                        text: root.license-summary;
+                        font-size: 11px;
+                        color: AppTheme.text-subtle;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            // Reset Setup Section (always reachable via scroll)
+            Rectangle {
+                border-radius: AppTheme.radius-lg;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.status-disconnected-border;
+
+                HorizontalLayout {
+                    padding: AppTheme.pad-card;
+                    alignment: space-between;
+
+                    VerticalLayout {
+                        spacing: 2px;
+                        horizontal-stretch: 1;
+
+                        Text {
+                            text: "Reset Setup";
+                            font-size: 14px;
+                            font-weight: 700;
+                            color: AppTheme.text-primary;
+                        }
+
+                        Text {
+                            text: "Clear saved settings and return to initial setup.";
+                            font-size: 11px;
+                            color: AppTheme.text-subtle;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    Rectangle {
+                        width: 126px;
+                        height: 36px;
+                        border-radius: 8px;
+                        background: AppTheme.status-disconnected-bg;
+                        border-width: 1px;
+                        border-color: AppTheme.status-disconnected-border;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            mouse-cursor: pointer;
+                            clicked => { root.confirm-reset-open = true; }
+                        }
+
+                        Text {
+                            text: "Reset Setup";
+                            font-size: 12px;
+                            font-weight: 700;
+                            color: AppTheme.status-disconnected;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.confirm-reset-open: Rectangle {
+        width: 100%;
+        height: 100%;
+        background: AppTheme.modal-backdrop;
+
+        TouchArea {
+            width: 100%;
+            height: 100%;
+            clicked => {}
+        }
+
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: min(380px, max(220px, parent.width - 40px));
+            height: 170px;
+            border-radius: AppTheme.radius-lg;
+            background: AppTheme.surface;
+            border-width: 1px;
+            border-color: AppTheme.border-default;
+
+            VerticalLayout {
+                padding: 18px;
+                spacing: 14px;
+                alignment: center;
+
+                Text {
+                    text: "Reset Setup?";
+                    font-size: 17px;
+                    font-weight: 700;
+                    color: AppTheme.text-primary;
+                    horizontal-alignment: center;
+                }
+
+                Text {
+                    text: "This will clear saved configuration and return to initial setup.";
+                    font-size: 12px;
+                    color: AppTheme.text-muted;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: center;
+
+                    Rectangle {
+                        width: 100px;
+                        height: 34px;
+                        border-radius: 7px;
+                        background: AppTheme.track-bg;
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            clicked => { root.confirm-reset-open = false; }
+                        }
+                        Text {
+                            text: "Cancel";
+                            font-size: 13px;
+                            font-weight: 600;
+                            color: AppTheme.text-primary;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    Rectangle {
+                        width: 100px;
+                        height: 34px;
+                        border-radius: 7px;
+                        background: AppTheme.status-disconnected;
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            clicked => {
+                                root.confirm-reset-open = false;
+                                root.confirm-reset();
+                            }
+                        }
+                        Text {
+                            text: "OK";
+                            font-size: 13px;
+                            font-weight: 700;
+                            color: AppTheme.text-on-accent;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,570 @@
+import { LineEdit, ScrollView } from "std-widgets.slint";
+import { AppTheme } from "theme.slint";
+
+export component SetupWizardView inherits Rectangle {
+    in property <string> step: "ap";
+    in property <string> ap-ssid: "Aura Pro";
+    in property <string> ap-pass: "Aura1234";
+    in property <bool> wifi-scanning: false;
+    in property <bool> setup-submitting: false;
+    in property <[string]> wifi-labels: [];
+    in-out property <int> selected-wifi-idx: -1;
+    in-out property <string> manual-ssid: "";
+    in-out property <string> wifi-password: "";
+    in-out property <bool> show-password: false;
+
+    callback copy-ap-pass();
+    callback next-from-ap();
+    callback scan-wifi();
+    callback back-to-ap();
+    callback submit-setup();
+    callback back-to-wifi();
+    callback finish-reconnect();
+
+    property <bool> copied-recently: false;
+
+    Timer {
+        interval: 1600ms;
+        running: root.copied-recently;
+        triggered => {
+            root.copied-recently = false;
+        }
+    }
+
+    background: AppTheme.bg-canvas;
+
+    // Step 1: Centered AP Credentials Card
+    if root.step == "ap" : VerticalLayout {
+        width: 100%;
+        height: 100%;
+        alignment: center;
+        padding: 18px;
+
+        Rectangle {
+            width: min(460px, max(0px, root.width - 36px));
+            border-radius: AppTheme.radius-xl;
+            background: AppTheme.surface;
+            border-width: 1px;
+            border-color: AppTheme.border-card;
+
+            VerticalLayout {
+                padding: 22px;
+                spacing: 16px;
+                alignment: center;
+
+                VerticalLayout {
+                    spacing: 4px;
+
+                    Text {
+                        text: "Connect to Controller AP";
+                        color: AppTheme.text-primary;
+                        font-size: 18px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                    }
+
+                    Text {
+                        text: "Join this Wi-Fi hotspot on your PC, copy the password, then tap Next.";
+                        color: AppTheme.text-subtle;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                        horizontal-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    border-radius: AppTheme.radius-lg;
+                    background: AppTheme.surface-soft;
+                    border-width: 1px;
+                    border-color: AppTheme.border-blue;
+
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+
+                            Text {
+                                text: "SSID";
+                                color: AppTheme.text-muted;
+                                font-size: 12px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+
+                            Rectangle {
+                                border-radius: AppTheme.radius-sm;
+                                background: AppTheme.primary-soft;
+                                border-width: 1px;
+                                border-color: AppTheme.primary-border;
+
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    padding-top: 5px;
+                                    padding-bottom: 5px;
+
+                                    Text {
+                                        text: root.ap-ssid;
+                                        color: AppTheme.primary-dark;
+                                        font-size: 13px;
+                                        font-weight: 700;
+                                    }
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            spacing: 10px;
+
+                            Text {
+                                text: "Password";
+                                color: AppTheme.text-muted;
+                                font-size: 12px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+
+                                Rectangle {
+                                    border-radius: AppTheme.radius-sm;
+                                    background: AppTheme.surface;
+                                    border-width: 1px;
+                                    border-color: AppTheme.border-default;
+
+                                    HorizontalLayout {
+                                        padding-left: 10px;
+                                        padding-right: 10px;
+                                        padding-top: 5px;
+                                        padding-bottom: 5px;
+
+                                        Text {
+                                            text: root.ap-pass;
+                                            color: AppTheme.text-navy;
+                                            font-size: 13px;
+                                            font-weight: 700;
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 84px;
+                                    height: 30px;
+                                    border-radius: AppTheme.radius-sm;
+                                    background: root.copied-recently ? AppTheme.status-connected-bg : AppTheme.primary-soft;
+                                    border-width: 1px;
+                                    border-color: root.copied-recently ? AppTheme.status-connected-bright : AppTheme.primary-border;
+
+                                    TouchArea {
+                                        width: 100%;
+                                        height: 100%;
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.copied-recently = true;
+                                            root.copy-ap-pass();
+                                        }
+                                    }
+
+                                    Text {
+                                        text: root.copied-recently ? "Copied!" : "Copy";
+                                        color: root.copied-recently ? AppTheme.status-connected : AppTheme.primary-dark;
+                                        font-size: 12px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    height: 38px;
+                    border-radius: AppTheme.radius-md;
+                    background: AppTheme.primary;
+                    border-width: 1px;
+                    border-color: AppTheme.primary-dark;
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        mouse-cursor: pointer;
+                        clicked => { root.next-from-ap(); }
+                    }
+
+                    Text {
+                        text: "Next";
+                        color: AppTheme.text-on-accent;
+                        font-size: 13px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+
+    // Step 2: AP Mode Wi-Fi Setup Card
+    if root.step == "wifi" : ScrollView {
+        width: 100%;
+        height: 100%;
+
+        VerticalLayout {
+            padding: 18px;
+            alignment: center;
+
+            Rectangle {
+                width: min(620px, max(0px, root.width - 36px));
+                border-radius: AppTheme.radius-xl;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-card;
+
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        spacing: 10px;
+
+                        VerticalLayout {
+                            spacing: 2px;
+                            horizontal-stretch: 1;
+
+                            Text {
+                                text: "AP Mode Wi-Fi Setup";
+                                color: AppTheme.text-primary;
+                                font-size: 18px;
+                                font-weight: 700;
+                            }
+
+                            Text {
+                                text: "Select your home Wi-Fi network or enter SSID manually.";
+                                color: AppTheme.text-subtle;
+                                font-size: 12px;
+                            }
+                        }
+
+                        Rectangle {
+                            width: 96px;
+                            height: 34px;
+                            border-radius: AppTheme.radius-md;
+                            background: AppTheme.primary-soft;
+                            border-width: 1px;
+                            border-color: AppTheme.primary-border;
+                            opacity: root.wifi-scanning ? 0.65 : 1.0;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                enabled: !root.wifi-scanning;
+                                mouse-cursor: root.wifi-scanning ? default : pointer;
+                                clicked => { root.scan-wifi(); }
+                            }
+
+                            Text {
+                                text: root.wifi-scanning ? "Scanning..." : "Scan Wi-Fi";
+                                color: AppTheme.primary-dark;
+                                font-size: 12px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 136px;
+                        border-radius: AppTheme.radius-lg;
+                        background: AppTheme.surface-soft;
+                        border-width: 1px;
+                        border-color: AppTheme.border-subtle;
+
+                        ScrollView {
+                            width: 100%;
+                            height: 100%;
+
+                            VerticalLayout {
+                                padding: 8px;
+                                spacing: 4px;
+
+                                Rectangle {
+                                    height: 30px;
+                                    border-radius: AppTheme.radius-sm;
+                                    background: root.selected-wifi-idx < 0 ? AppTheme.primary-soft : transparent;
+                                    border-width: root.selected-wifi-idx < 0 ? 1px : 0px;
+                                    border-color: AppTheme.primary-border;
+
+                                    TouchArea {
+                                        width: 100%;
+                                        height: 100%;
+                                        mouse-cursor: pointer;
+                                        clicked => { root.selected-wifi-idx = -1; }
+                                    }
+
+                                    Text {
+                                        x: 10px;
+                                        text: root.selected-wifi-idx < 0 ? "● Manual SSID" : "○ Manual SSID";
+                                        color: root.selected-wifi-idx < 0 ? AppTheme.primary-dark : AppTheme.text-primary;
+                                        font-size: 12px;
+                                        font-weight: root.selected-wifi-idx < 0 ? 700 : 500;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                for lbl[idx] in root.wifi-labels : Rectangle {
+                                    height: 30px;
+                                    border-radius: AppTheme.radius-sm;
+                                    background: root.selected-wifi-idx == idx ? AppTheme.primary-soft : transparent;
+                                    border-width: root.selected-wifi-idx == idx ? 1px : 0px;
+                                    border-color: AppTheme.primary-border;
+
+                                    TouchArea {
+                                        width: 100%;
+                                        height: 100%;
+                                        mouse-cursor: pointer;
+                                        clicked => { root.selected-wifi-idx = idx; }
+                                    }
+
+                                    Text {
+                                        x: 10px;
+                                        text: (root.selected-wifi-idx == idx ? "● " : "○ ") + lbl;
+                                        color: root.selected-wifi-idx == idx ? AppTheme.primary-dark : AppTheme.text-primary;
+                                        font-size: 12px;
+                                        font-weight: root.selected-wifi-idx == idx ? 700 : 500;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    VerticalLayout {
+                        spacing: 8px;
+
+                        if root.selected-wifi-idx < 0 : LineEdit {
+                            height: 36px;
+                            placeholder-text: "Enter Wi-Fi SSID";
+                            text <=> root.manual-ssid;
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+
+                            LineEdit {
+                                height: 36px;
+                                horizontal-stretch: 1;
+                                placeholder-text: "Wi-Fi Password";
+                                input-type: root.show-password ? InputType.text : InputType.password;
+                                text <=> root.wifi-password;
+                            }
+
+                            Rectangle {
+                                width: 74px;
+                                height: 36px;
+                                border-radius: AppTheme.radius-md;
+                                background: AppTheme.surface-muted;
+                                border-width: 1px;
+                                border-color: AppTheme.border-default;
+
+                                TouchArea {
+                                    width: 100%;
+                                    height: 100%;
+                                    mouse-cursor: pointer;
+                                    clicked => { root.show-password = !root.show-password; }
+                                }
+
+                                Text {
+                                    text: root.show-password ? "Hide" : "Show";
+                                    color: AppTheme.text-secondary;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        alignment: end;
+
+                        Rectangle {
+                            width: 96px;
+                            height: 36px;
+                            border-radius: AppTheme.radius-md;
+                            background: AppTheme.surface;
+                            border-width: 1px;
+                            border-color: AppTheme.border-default;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                mouse-cursor: pointer;
+                                clicked => { root.back-to-ap(); }
+                            }
+
+                            Text {
+                                text: "Back";
+                                color: AppTheme.text-secondary;
+                                font-size: 12px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        Rectangle {
+                            width: 146px;
+                            height: 36px;
+                            border-radius: AppTheme.radius-md;
+                            background: root.setup-submitting ? AppTheme.text-disabled : AppTheme.primary;
+                            border-width: 1px;
+                            border-color: root.setup-submitting ? AppTheme.border-default : AppTheme.primary-dark;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                enabled: !root.setup-submitting;
+                                mouse-cursor: root.setup-submitting ? default : pointer;
+                                clicked => { root.submit-setup(); }
+                            }
+
+                            Text {
+                                text: root.setup-submitting ? "Saving..." : "Save & Reboot";
+                                color: AppTheme.text-on-accent;
+                                font-size: 12px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Step 3: Reconnect to Home Wi-Fi Card
+    if root.step == "reconnect" : VerticalLayout {
+        width: 100%;
+        height: 100%;
+        alignment: center;
+        padding: 18px;
+
+        Rectangle {
+            width: min(460px, max(0px, root.width - 36px));
+            border-radius: AppTheme.radius-xl;
+            background: AppTheme.surface;
+            border-width: 1px;
+            border-color: AppTheme.border-card;
+
+            VerticalLayout {
+                padding: 22px;
+                spacing: 16px;
+                alignment: center;
+
+                Rectangle {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 22px;
+                    background: AppTheme.status-connected-bg;
+                    border-width: 1px;
+                    border-color: AppTheme.status-connected-bright;
+
+                    Text {
+                        text: "✓";
+                        color: AppTheme.status-connected;
+                        font-size: 20px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: 4px;
+
+                    Text {
+                        text: "Reconnect PC to Home Wi-Fi";
+                        color: AppTheme.text-primary;
+                        font-size: 17px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                    }
+
+                    Text {
+                        text: "Switch your computer back to your home Wi-Fi network, then continue to Dashboard.";
+                        color: AppTheme.text-subtle;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                        horizontal-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: center;
+
+                    Rectangle {
+                        width: 100px;
+                        height: 36px;
+                        border-radius: AppTheme.radius-md;
+                        background: AppTheme.surface;
+                        border-width: 1px;
+                        border-color: AppTheme.border-default;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            mouse-cursor: pointer;
+                            clicked => { root.back-to-wifi(); }
+                        }
+
+                        Text {
+                            text: "Back";
+                            color: AppTheme.text-secondary;
+                            font-size: 12px;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    Rectangle {
+                        width: 132px;
+                        height: 36px;
+                        border-radius: AppTheme.radius-md;
+                        background: AppTheme.primary;
+                        border-width: 1px;
+                        border-color: AppTheme.primary-dark;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            mouse-cursor: pointer;
+                            clicked => { root.finish-reconnect(); }
+                        }
+
+                        Text {
+                            text: "Finish Setup";
+                            color: AppTheme.text-on-accent;
+                            font-size: 12px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,648 @@
+import { ComboBox, LineEdit } from "std-widgets.slint";
+import { AppTheme } from "theme.slint";
+
+export component LedSetupView inherits Rectangle {
+    in property <[string]> display-names: ["Display 1"];
+    in-out property <int> selected-display-idx: 0;
+    in property <[string]> pin-option-labels: ["GPIO 18"];
+    in-out property <int> selected-pin-option-idx: 0;
+    in property <string> pin-warning-msg: "";
+    in property <int> top-leds: 20;
+    in property <int> bottom-leds: 20;
+    in property <int> left-leds: 10;
+    in property <int> right-leds: 10;
+    in property <int> total-leds: 60;
+    in property <string> start-corner: "Top-Left";
+    in property <string> direction: "clockwise";
+    in property <bool> in-initial-setup: false;
+    in-out property <string> editing-side-label: "";
+    in-out property <string> side-input-text: "";
+
+    property <int> top-n: max(0, min(120, root.top-leds));
+    property <int> bottom-n: max(0, min(120, root.bottom-leds));
+    property <int> left-n: max(0, min(120, root.left-leds));
+    property <int> right-n: max(0, min(120, root.right-leds));
+    property <int> ring-len: max(1, root.top-n + root.right-n + root.bottom-n + root.left-n);
+
+    property <int> anim-step: 0;
+    property <int> trail-len: 5;
+
+    property <int> start-pos:
+        root.start-corner == "Top-Left" ? 0 :
+        root.start-corner == "Top-Right" ? max(0, root.top-n - 1) :
+        root.start-corner == "Bottom-Right" ? max(0, root.top-n + root.right-n + root.bottom-n - 1) :
+        max(0, root.top-n + root.right-n + root.bottom-n);
+
+    property <int> head-pos:
+        root.direction == "clockwise"
+            ? Math.mod(root.start-pos + root.anim-step, root.ring-len)
+            : Math.mod(root.start-pos - root.anim-step + root.ring-len * 100, root.ring-len);
+
+    callback refresh-displays();
+    callback display-selected(int);
+    callback pin-option-selected(int);
+    callback begin-edit-side(string);
+    callback apply-side-edit();
+    callback cancel-side-edit();
+    callback set-start-corner(string);
+    callback set-direction(string);
+    callback back-clicked();
+    callback open-calibration();
+
+    Timer {
+        interval: 100ms;
+        running: root.visible;
+        triggered => {
+            root.anim-step = Math.mod(root.anim-step + 1, root.ring-len);
+        }
+    }
+
+    background: AppTheme.bg-subtle;
+
+    VerticalLayout {
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 8px;
+        alignment: center;
+
+        Rectangle {
+            height: 190px;
+            max-width: 960px;
+            border-radius: 26px;
+            background: AppTheme.surface-soft;
+            border-width: 2px;
+            border-color: #0284c7;
+
+            HorizontalLayout {
+                x: 34px;
+                y: 8px;
+                width: max(0px, parent.width - 68px);
+                height: 10px;
+                alignment: space-between;
+
+                for i in root.top-n : Rectangle {
+                    width: root.top-n > 45 ? 5px : 7px;
+                    height: root.top-n > 45 ? 5px : 7px;
+                    border-radius: 3.5px;
+                    background: (root.direction == "clockwise"
+                        ? Math.mod(root.head-pos - i + root.ring-len, root.ring-len) < root.trail-len
+                        : Math.mod(i - root.head-pos + root.ring-len, root.ring-len) < root.trail-len)
+                        ? AppTheme.primary-dark : #bae0fd;
+                }
+            }
+
+            HorizontalLayout {
+                x: 34px;
+                y: max(0px, parent.height - 18px);
+                width: max(0px, parent.width - 68px);
+                height: 10px;
+                alignment: space-between;
+
+                for i in root.bottom-n : Rectangle {
+                    property <int> ring-idx: root.top-n + root.right-n + (root.bottom-n - 1 - i);
+                    width: root.bottom-n > 45 ? 5px : 7px;
+                    height: root.bottom-n > 45 ? 5px : 7px;
+                    border-radius: 3.5px;
+                    background: (root.direction == "clockwise"
+                        ? Math.mod(root.head-pos - ring-idx + root.ring-len, root.ring-len) < root.trail-len
+                        : Math.mod(ring-idx - root.head-pos + root.ring-len, root.ring-len) < root.trail-len)
+                        ? AppTheme.primary-dark : #bae0fd;
+                }
+            }
+
+            VerticalLayout {
+                x: 10px;
+                y: 28px;
+                width: 10px;
+                height: max(0px, parent.height - 56px);
+                alignment: space-between;
+
+                for i in root.left-n : Rectangle {
+                    property <int> ring-idx: root.top-n + root.right-n + root.bottom-n + (root.left-n - 1 - i);
+                    width: root.left-n > 30 ? 5px : 7px;
+                    height: root.left-n > 30 ? 5px : 7px;
+                    border-radius: 3.5px;
+                    background: (root.direction == "clockwise"
+                        ? Math.mod(root.head-pos - ring-idx + root.ring-len, root.ring-len) < root.trail-len
+                        : Math.mod(ring-idx - root.head-pos + root.ring-len, root.ring-len) < root.trail-len)
+                        ? AppTheme.primary-dark : #bae0fd;
+                }
+            }
+
+            VerticalLayout {
+                x: max(0px, parent.width - 20px);
+                y: 28px;
+                width: 10px;
+                height: max(0px, parent.height - 56px);
+                alignment: space-between;
+
+                for i in root.right-n : Rectangle {
+                    property <int> ring-idx: root.top-n + i;
+                    width: root.right-n > 30 ? 5px : 7px;
+                    height: root.right-n > 30 ? 5px : 7px;
+                    border-radius: 3.5px;
+                    background: (root.direction == "clockwise"
+                        ? Math.mod(root.head-pos - ring-idx + root.ring-len, root.ring-len) < root.trail-len
+                        : Math.mod(ring-idx - root.head-pos + root.ring-len, root.ring-len) < root.trail-len)
+                        ? AppTheme.primary-dark : #bae0fd;
+                }
+            }
+
+            if root.start-corner == "Top-Left" : Rectangle {
+                x: 6px;
+                y: 6px;
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                background: AppTheme.status-connected-bg;
+                border-width: 2px;
+                border-color: AppTheme.status-connected;
+
+                Rectangle {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: AppTheme.status-connected;
+                }
+            }
+
+            if root.start-corner == "Top-Right" : Rectangle {
+                x: max(0px, parent.width - 22px);
+                y: 6px;
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                background: AppTheme.status-connected-bg;
+                border-width: 2px;
+                border-color: AppTheme.status-connected;
+
+                Rectangle {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: AppTheme.status-connected;
+                }
+            }
+
+            if root.start-corner == "Bottom-Right" : Rectangle {
+                x: max(0px, parent.width - 22px);
+                y: max(0px, parent.height - 22px);
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                background: AppTheme.status-connected-bg;
+                border-width: 2px;
+                border-color: AppTheme.status-connected;
+
+                Rectangle {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: AppTheme.status-connected;
+                }
+            }
+
+            if root.start-corner == "Bottom-Left" : Rectangle {
+                x: 6px;
+                y: max(0px, parent.height - 22px);
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                background: AppTheme.status-connected-bg;
+                border-width: 2px;
+                border-color: AppTheme.status-connected;
+
+                Rectangle {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: AppTheme.status-connected;
+                }
+            }
+
+            VerticalLayout {
+                padding-top: 22px;
+                padding-bottom: 22px;
+                padding-left: 34px;
+                padding-right: 34px;
+                alignment: space-between;
+
+                HorizontalLayout {
+                    alignment: center;
+
+                    Rectangle {
+                        width: 104px;
+                        height: 30px;
+                        border-radius: 15px;
+                        background: root.editing-side-label == "Top" ? #e0f2fe : AppTheme.surface;
+                        border-width: 1px;
+                        border-color: root.editing-side-label == "Top" ? #0284c7 : AppTheme.border-default;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            clicked => { root.begin-edit-side("Top"); }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: center;
+
+                            Text {
+                                text: "Top";
+                                color: AppTheme.text-primary;
+                                font-size: 13px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: "" + root.top-leds;
+                                color: #0284c7;
+                                font-size: 13px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: space-between;
+
+                    Rectangle {
+                        width: 108px;
+                        height: 30px;
+                        border-radius: 15px;
+                        background: root.editing-side-label == "Left" ? #e0f2fe : AppTheme.surface;
+                        border-width: 1px;
+                        border-color: root.editing-side-label == "Left" ? #0284c7 : AppTheme.border-default;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            clicked => { root.begin-edit-side("Left"); }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: center;
+
+                            Text {
+                                text: "Left";
+                                color: AppTheme.text-primary;
+                                font-size: 13px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: "" + root.left-leds;
+                                color: #0284c7;
+                                font-size: 13px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: root.total-leds + " LEDs";
+                        color: AppTheme.text-primary;
+                        font-size: 28px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    Rectangle {
+                        width: 108px;
+                        height: 30px;
+                        border-radius: 15px;
+                        background: root.editing-side-label == "Right" ? #e0f2fe : AppTheme.surface;
+                        border-width: 1px;
+                        border-color: root.editing-side-label == "Right" ? #0284c7 : AppTheme.border-default;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            clicked => { root.begin-edit-side("Right"); }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: center;
+
+                            Text {
+                                text: "Right";
+                                color: AppTheme.text-primary;
+                                font-size: 13px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: "" + root.right-leds;
+                                color: #0284c7;
+                                font-size: 13px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+
+                    Rectangle {
+                        width: 114px;
+                        height: 30px;
+                        border-radius: 15px;
+                        background: root.editing-side-label == "Bottom" ? #e0f2fe : AppTheme.surface;
+                        border-width: 1px;
+                        border-color: root.editing-side-label == "Bottom" ? #0284c7 : AppTheme.border-default;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            clicked => { root.begin-edit-side("Bottom"); }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: center;
+
+                            Text {
+                                text: "Bottom";
+                                color: AppTheme.text-primary;
+                                font-size: 13px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: "" + root.bottom-leds;
+                                color: #0284c7;
+                                font-size: 13px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if root.editing-side-label != "" : HorizontalLayout {
+            max-width: 960px;
+            spacing: 8px;
+            alignment: center;
+
+            Text {
+                text: root.editing-side-label + " LED Count:";
+                color: AppTheme.text-primary;
+                font-size: 12px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            LineEdit {
+                width: 78px;
+                text <=> root.side-input-text;
+                accepted => { root.apply-side-edit(); }
+            }
+
+            Rectangle {
+                width: 66px;
+                height: 28px;
+                border-radius: 14px;
+                background: AppTheme.primary-dark;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => { root.apply-side-edit(); }
+                }
+
+                Text {
+                    text: "Apply";
+                    color: AppTheme.text-on-accent;
+                    font-size: 12px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                width: 66px;
+                height: 28px;
+                border-radius: 14px;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-default;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => { root.cancel-side-edit(); }
+                }
+
+                Text {
+                    text: "Cancel";
+                    color: AppTheme.text-secondary;
+                    font-size: 12px;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            max-width: 960px;
+            spacing: 8px;
+            alignment: center;
+
+            Text {
+                text: "Start:";
+                color: AppTheme.text-primary;
+                font-size: 13px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            for corner-name in ["Top-Left", "Top-Right", "Bottom-Right", "Bottom-Left"] : Rectangle {
+                width: 102px;
+                height: 30px;
+                border-radius: 15px;
+                background: root.start-corner == corner-name ? AppTheme.primary-dark : AppTheme.surface-muted;
+                border-width: 1px;
+                border-color: root.start-corner == corner-name ? AppTheme.primary-dark : AppTheme.border-default;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => { root.set-start-corner(corner-name); }
+                }
+
+                Text {
+                    text: corner-name;
+                    color: root.start-corner == corner-name ? AppTheme.text-on-accent : AppTheme.text-primary;
+                    font-size: 12px;
+                    font-weight: root.start-corner == corner-name ? 700 : 500;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                width: 1px;
+                height: 22px;
+                background: AppTheme.border-default;
+            }
+
+            Rectangle {
+                width: 32px;
+                height: 30px;
+                border-radius: 15px;
+                background: root.direction == "counter-clockwise" ? AppTheme.primary-dark : AppTheme.surface-muted;
+                border-width: 1px;
+                border-color: root.direction == "counter-clockwise" ? AppTheme.primary-dark : AppTheme.border-default;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => { root.set-direction("counter-clockwise"); }
+                }
+
+                Text {
+                    text: "↺";
+                    color: root.direction == "counter-clockwise" ? AppTheme.text-on-accent : AppTheme.text-primary;
+                    font-size: 14px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                width: 32px;
+                height: 30px;
+                border-radius: 15px;
+                background: root.direction == "clockwise" ? AppTheme.primary-dark : AppTheme.surface-muted;
+                border-width: 1px;
+                border-color: root.direction == "clockwise" ? AppTheme.primary-dark : AppTheme.border-default;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => { root.set-direction("clockwise"); }
+                }
+
+                Text {
+                    text: "↻";
+                    color: root.direction == "clockwise" ? AppTheme.text-on-accent : AppTheme.text-primary;
+                    font-size: 14px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            max-width: 960px;
+            spacing: 8px;
+            alignment: center;
+
+            Text {
+                text: "Display:";
+                color: AppTheme.text-primary;
+                font-size: 13px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            ComboBox {
+                width: 175px;
+                model: root.display-names;
+                current-index <=> root.selected-display-idx;
+                selected(val) => {
+                    root.display-selected(root.selected-display-idx);
+                }
+            }
+
+            Rectangle {
+                width: 60px;
+                height: 30px;
+                border-radius: 15px;
+                background: AppTheme.surface-muted;
+                border-width: 1px;
+                border-color: AppTheme.border-default;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => { root.refresh-displays(); }
+                }
+
+                Text {
+                    text: "Refresh";
+                    color: AppTheme.text-primary;
+                    font-size: 13px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Text {
+                text: "Pin:";
+                color: AppTheme.text-primary;
+                font-size: 13px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            ComboBox {
+                width: 185px;
+                model: root.pin-option-labels;
+                current-index <=> root.selected-pin-option-idx;
+                selected(val) => {
+                    root.pin-option-selected(root.selected-pin-option-idx);
+                }
+            }
+
+            Rectangle {
+                width: 150px;
+                height: 30px;
+                border-radius: 15px;
+                background: AppTheme.primary-dark;
+
+                TouchArea {
+                    width: 100%;
+                    height: 100%;
+                    clicked => { root.open-calibration(); }
+                }
+
+                Text {
+                    text: "Position Calibration";
+                    color: AppTheme.text-on-accent;
+                    font-size: 12px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        if root.pin-warning-msg != "" : Text {
+            text: root.pin-warning-msg;
+            color: AppTheme.status-disconnected;
+            font-size: 12px;
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+    }
+}

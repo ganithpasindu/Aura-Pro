@@ -1,0 +1,614 @@
+import { ComboBox, LineEdit, ScrollView } from "std-widgets.slint";
+import { AppTheme } from "theme.slint";
+
+export struct PinProfileItem {
+    id: string,
+    name: string,
+    total_leds: int,
+    summary: string,
+    in_use: bool,
+}
+
+export struct PinRowItem {
+    pin_idx: int,
+    input_text: string,
+    range_text: string,
+    used_text: string,
+    is_valid: bool,
+}
+
+export component PinManagerView inherits Rectangle {
+    in property <string> view-mode: "list";
+    in property <string> form-title: "Add Pin";
+    in property <[string]> safe-pin-labels: ["GPIO 4", "GPIO 16", "GPIO 17", "GPIO 18", "GPIO 21", "GPIO 23"];
+    in property <string> pool-badge-text: "500 LEDs Pool";
+    in property <[PinProfileItem]> profiles: [];
+    in-out property <string> draft-name: "";
+    in-out property <[PinRowItem]> draft-rows: [];
+    in property <string> error-msg: "";
+    in property <string> info-msg: "";
+
+    callback open_add_pin;
+    callback edit_profile(string);
+    callback delete_profile(string);
+    callback back_to_list;
+    callback draft_name_changed(string);
+    callback add_row;
+    callback remove_row(int);
+    callback row_pin_changed(int, int);
+    callback row_input_changed(int, string);
+    callback save_profile;
+
+    background: AppTheme.bg-page-alt;
+
+    if (root.view-mode == "list"): ScrollView {
+        width: 100%;
+        height: 100%;
+
+        VerticalLayout {
+            padding: 18px;
+            spacing: 14px;
+
+            Rectangle {
+                border-radius: AppTheme.radius-xl;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-card;
+                min-height: 76px;
+
+                HorizontalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+
+                    VerticalLayout {
+                        spacing: 4px;
+                        horizontal-stretch: 1;
+
+                        HorizontalLayout {
+                            spacing: 10px;
+
+                            Text {
+                                text: "Pin Manager";
+                                color: AppTheme.text-primary;
+                                font-size: 20px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+
+                            if (root.pool-badge-text != ""): Rectangle {
+                                height: 24px;
+                                border-radius: AppTheme.radius-pill;
+                                background: AppTheme.primary-soft;
+                                border-width: 1px;
+                                border-color: AppTheme.primary-border;
+
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+
+                                    Text {
+                                        text: root.pool-badge-text;
+                                        color: AppTheme.primary-dark;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            text: "Configure multi-GPIO LED segments and custom pin profiles.";
+                            color: AppTheme.text-subtle;
+                            font-size: 12px;
+                        }
+                    }
+
+                    Rectangle {
+                        width: 124px;
+                        height: 40px;
+                        border-radius: 11px;
+                        background: AppTheme.primary;
+                        border-width: 1px;
+                        border-color: AppTheme.primary-dark;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            mouse-cursor: pointer;
+                            clicked => { root.open_add_pin(); }
+                        }
+
+                        Text {
+                            text: "+ Add Pin";
+                            color: AppTheme.text-on-accent;
+                            font-size: 13px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+
+            if (root.info-msg != ""): Rectangle {
+                border-radius: 12px;
+                background: AppTheme.status-warning-bg;
+                border-width: 1px;
+                border-color: AppTheme.status-warning-border;
+                min-height: 44px;
+
+                HorizontalLayout {
+                    padding: 12px;
+
+                    Text {
+                        text: root.info-msg;
+                        color: AppTheme.status-warning-text;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            if (root.profiles.length == 0): Rectangle {
+                border-radius: AppTheme.radius-xl;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-subtle;
+                min-height: 150px;
+
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 8px;
+                    alignment: center;
+
+                    Text {
+                        text: "No Custom Pin Profiles Yet";
+                        color: AppTheme.text-primary;
+                        font-size: 15px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                    }
+
+                    Text {
+                        text: "Tap \"+ Add Pin\" above to split your LEDs across controller pins.";
+                        color: AppTheme.text-subtle;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+
+            for prof[i] in root.profiles: Rectangle {
+                border-radius: 15px;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: prof.in_use ? AppTheme.primary : AppTheme.border-subtle;
+                min-height: 92px;
+
+                HorizontalLayout {
+                    padding: 15px;
+                    spacing: 12px;
+
+                    VerticalLayout {
+                        spacing: 6px;
+                        horizontal-stretch: 1;
+
+                        HorizontalLayout {
+                            spacing: 8px;
+
+                            Text {
+                                text: prof.name;
+                                color: AppTheme.text-primary;
+                                font-size: 15px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+
+                            Rectangle {
+                                height: 22px;
+                                border-radius: AppTheme.radius-pill;
+                                background: AppTheme.primary-soft;
+                                border-width: 1px;
+                                border-color: AppTheme.primary-border;
+
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+
+                                    Text {
+                                        text: prof.total_leds + " LEDs";
+                                        color: AppTheme.primary-dark;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+
+                            if (prof.in_use): Rectangle {
+                                height: 22px;
+                                border-radius: AppTheme.radius-pill;
+                                background: #dbeafe;
+                                border-width: 1px;
+                                border-color: #93c5fd;
+
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+
+                                    Text {
+                                        text: "Active";
+                                        color: #1e40af;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            text: prof.summary;
+                            color: AppTheme.text-subtle;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        Rectangle {
+                            width: 68px;
+                            height: 36px;
+                            border-radius: 9px;
+                            background: AppTheme.primary-soft;
+                            border-width: 1px;
+                            border-color: AppTheme.primary-border;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                mouse-cursor: pointer;
+                                clicked => { root.edit_profile(prof.id); }
+                            }
+
+                            Text {
+                                text: "Edit";
+                                color: AppTheme.primary-dark;
+                                font-size: 12px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        Rectangle {
+                            width: 76px;
+                            height: 36px;
+                            border-radius: 9px;
+                            background: prof.in_use ? AppTheme.surface-muted : AppTheme.status-disconnected-bg;
+                            border-width: 1px;
+                            border-color: prof.in_use ? AppTheme.border-default : #fecaca;
+                            opacity: prof.in_use ? 0.65 : 1.0;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                enabled: !prof.in_use;
+                                mouse-cursor: prof.in_use ? default : pointer;
+                                clicked => { root.delete_profile(prof.id); }
+                            }
+
+                            Text {
+                                text: "Delete";
+                                color: prof.in_use ? AppTheme.text-disabled : AppTheme.status-disconnected;
+                                font-size: 12px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (root.view-mode != "list"): ScrollView {
+        width: 100%;
+        height: 100%;
+
+        VerticalLayout {
+            padding: 18px;
+            spacing: 14px;
+
+            Rectangle {
+                border-radius: AppTheme.radius-xl;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-subtle;
+                min-height: 54px;
+
+                HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+
+                    Text {
+                        text: root.form-title;
+                        color: AppTheme.text-primary;
+                        font-size: 18px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+            }
+
+            Rectangle {
+                border-radius: 15px;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: AppTheme.border-subtle;
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+
+                    Text {
+                        text: "Name";
+                        color: AppTheme.text-primary;
+                        font-size: 13px;
+                        font-weight: 600;
+                    }
+
+                    LineEdit {
+                        height: 40px;
+                        placeholder-text: "e.g. left_strip or a1";
+                        text <=> root.draft-name;
+                        edited(val) => { root.draft_name_changed(val); }
+                    }
+                }
+            }
+
+            for row[r_idx] in root.draft-rows: Rectangle {
+                border-radius: 15px;
+                background: AppTheme.surface;
+                border-width: 1px;
+                border-color: row.is_valid ? AppTheme.border-subtle : AppTheme.status-disconnected-bright;
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        Text {
+                            text: "Pin";
+                            color: AppTheme.text-primary;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+
+                        if (root.draft-rows.length > 1): Rectangle {
+                            width: 78px;
+                            height: 28px;
+                            border-radius: 8px;
+                            background: #fef2f2;
+                            border-width: 1px;
+                            border-color: #fecaca;
+
+                            TouchArea {
+                                width: 100%;
+                                height: 100%;
+                                mouse-cursor: pointer;
+                                clicked => { root.remove_row(r_idx); }
+                            }
+
+                            Text {
+                                text: "Remove";
+                                color: AppTheme.status-disconnected;
+                                font-size: 11px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    ComboBox {
+                        height: 40px;
+                        model: root.safe-pin-labels;
+                        current-index: row.pin_idx;
+                        selected(val) => {
+                            root.row_pin_changed(r_idx, self.current-index);
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        Rectangle {
+                            height: 28px;
+                            border-radius: 8px;
+                            background: AppTheme.primary-soft;
+                            border-width: 1px;
+                            border-color: AppTheme.primary-border;
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+
+                                Text {
+                                    text: row.range_text;
+                                    color: AppTheme.primary-dark;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                        }
+
+                        if (row.used_text != ""): Rectangle {
+                            height: 28px;
+                            border-radius: 8px;
+                            background: AppTheme.status-warning-bg;
+                            border-width: 1px;
+                            border-color: #fde68a;
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+
+                                Text {
+                                    text: row.used_text;
+                                    color: AppTheme.status-warning-text;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: "LED Count or Range (e.g. 10 or 11-20)";
+                        color: AppTheme.text-secondary;
+                        font-size: 12px;
+                        font-weight: 600;
+                    }
+
+                    LineEdit {
+                        height: 40px;
+                        placeholder-text: "10 or 11-20";
+                        text <=> row.input_text;
+                        edited(val) => {
+                            root.row_input_changed(r_idx, val);
+                        }
+                    }
+                }
+            }
+
+            if (root.error-msg != ""): Rectangle {
+                border-radius: 12px;
+                background: #fef2f2;
+                border-width: 1px;
+                border-color: AppTheme.status-disconnected-border;
+                min-height: 44px;
+
+                HorizontalLayout {
+                    padding: 12px;
+
+                    Text {
+                        text: root.error-msg;
+                        color: #b91c1c;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                Rectangle {
+                    width: 150px;
+                    height: 38px;
+                    border-radius: AppTheme.radius-md;
+                    background: AppTheme.surface;
+                    border-width: 1px;
+                    border-color: AppTheme.border-default;
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        mouse-cursor: pointer;
+                        clicked => { root.add_row(); }
+                    }
+
+                    Text {
+                        text: "+ Add LED Count";
+                        color: AppTheme.text-primary;
+                        font-size: 12px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+
+                Rectangle {
+                    width: 96px;
+                    height: 40px;
+                    border-radius: AppTheme.radius-md;
+                    background: AppTheme.surface;
+                    border-width: 1px;
+                    border-color: AppTheme.border-default;
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        mouse-cursor: pointer;
+                        clicked => { root.back_to_list(); }
+                    }
+
+                    Text {
+                        text: "Cancel";
+                        color: AppTheme.text-secondary;
+                        font-size: 13px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    width: 96px;
+                    height: 40px;
+                    border-radius: AppTheme.radius-md;
+                    background: AppTheme.primary;
+                    border-width: 1px;
+                    border-color: AppTheme.primary-dark;
+
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        mouse-cursor: pointer;
+                        clicked => { root.save_profile(); }
+                    }
+
+                    Text {
+                        text: "Save";
+                        color: AppTheme.text-on-accent;
+                        font-size: 13px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

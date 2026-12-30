@@ -1,0 +1,33 @@
+import { AppTheme } from "theme.slint";
+
+export component AddTabView inherits Rectangle {
+    background: AppTheme.bg-canvas;
+
+    Rectangle {
+        border-radius: AppTheme.radius-md;
+        background: AppTheme.surface;
+        border-width: 1px;
+        border-color: AppTheme.border-blue;
+
+        VerticalLayout {
+            padding: 18px;
+            spacing: 6px;
+            alignment: center;
+
+            Text {
+                text: "Add";
+                font-size: 16px;
+                font-weight: 700;
+                color: AppTheme.text-primary;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: "Additional controller or profile options will be added here.";
+                font-size: 12px;
+                color: AppTheme.text-subtle;
+                horizontal-alignment: center;
+            }
+        }
+    }
+}

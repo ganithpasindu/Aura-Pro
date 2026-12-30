@@ -1,0 +1,399 @@
+import { AppTheme } from "theme.slint";
+
+export struct LedPreviewItem {
+    strip-idx: int,
+    visual-offset: float,
+}
+
+export component CalibrationView inherits Rectangle {
+    in property <int> active-led: 1;
+    in property <int> total-leds: 60;
+    in property <[LedPreviewItem]> top-items: [];
+    in property <[LedPreviewItem]> bottom-items: [];
+    in property <[LedPreviewItem]> left-items: [];
+    in property <[LedPreviewItem]> right-items: [];
+    in property <string> start-corner: "Top-Left";
+    in property <string> direction: "clockwise";
+    in property <float> active-offset: 0.0;
+    in property <string> offset-text: "+0.000";
+    in property <bool> in-initial-setup: false;
+
+    property <int> n-top: root.top-items.length;
+    property <int> n-right: root.right-items.length;
+    property <int> n-bottom: root.bottom-items.length;
+    property <int> n-left: root.left-items.length;
+    property <int> ring-n: max(1, root.n-top + root.n-right + root.n-bottom + root.n-left);
+
+    property <int> corner-cw-idx:
+        root.start-corner == "Top-Left" ? 0 :
+        root.start-corner == "Top-Right" ? max(0, root.n-top - 1) :
+        root.start-corner == "Bottom-Right" ? max(0, root.n-top + root.n-right + root.n-bottom - 1) :
+        max(0, root.n-top + root.n-right + root.n-bottom);
+
+    callback select-led(int);
+    callback prev-led();
+    callback next-led();
+    callback move-minus();
+    callback move-plus();
+    callback back-clicked();
+    callback exit-clicked();
+    callback open-white-tuning();
+
+    background: AppTheme.calib-bg;
+
+    fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow) {
+                root.move-minus();
+                return accept;
+            }
+            if (event.text == Key.RightArrow) {
+                root.move-plus();
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                root.prev-led();
+                return accept;
+            }
+            if (event.text == Key.DownArrow) {
+                root.next-led();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    init => {
+        fs.focus();
+    }
+
+    Rectangle {
+        x: 24px;
+        y: 4px;
+        width: max(0px, parent.width - 48px);
+        height: 24px;
+
+        for item[i] in root.top-items : Rectangle {
+            property <float> slot-w-f: (parent.width / 1px) / max(1, root.top-items.length);
+            property <length> slot-w: slot-w-f * 1px;
+            property <length> base-x: i * slot-w;
+            property <length> shift-x: item.visual-offset * parent.width;
+            property <int> cw-pos: i;
+            property <int> led-num: (root.direction == "clockwise"
+                ? Math.mod(self.cw-pos - root.corner-cw-idx + root.ring-n * 10, root.ring-n)
+                : Math.mod(root.corner-cw-idx - self.cw-pos + root.ring-n * 10, root.ring-n)) + 1;
+            property <bool> is-active: root.active-led == self.led-num;
+
+            x: clamp(base-x + shift-x, 0px, max(0px, parent.width - self.width));
+            y: 1px;
+            width: min(slot-w - 2px, max(16px, slot-w - 3px));
+            height: 22px;
+            border-radius: 6px;
+            background: is-active ? AppTheme.calib-led-active : AppTheme.calib-led-idle;
+            border-width: is-active ? 2px : 1px;
+            border-color: is-active ? AppTheme.text-on-accent : AppTheme.text-muted;
+
+            Text {
+                text: "" + parent.led-num;
+                color: AppTheme.text-on-accent;
+                font-size: 10px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    fs.focus();
+                    root.select-led(parent.led-num - 1);
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: 24px;
+        y: max(0px, parent.height - 28px);
+        width: max(0px, parent.width - 48px);
+        height: 24px;
+
+        for item[i] in root.bottom-items : Rectangle {
+            property <float> slot-w-f: (parent.width / 1px) / max(1, root.bottom-items.length);
+            property <length> slot-w: slot-w-f * 1px;
+            property <length> base-x: i * slot-w;
+            property <length> shift-x: item.visual-offset * parent.width;
+            property <int> cw-pos: root.n-top + root.n-right + (root.n-bottom - 1 - i);
+            property <int> led-num: (root.direction == "clockwise"
+                ? Math.mod(self.cw-pos - root.corner-cw-idx + root.ring-n * 10, root.ring-n)
+                : Math.mod(root.corner-cw-idx - self.cw-pos + root.ring-n * 10, root.ring-n)) + 1;
+            property <bool> is-active: root.active-led == self.led-num;
+
+            x: clamp(base-x + shift-x, 0px, max(0px, parent.width - self.width));
+            y: 1px;
+            width: min(slot-w - 2px, max(16px, slot-w - 3px));
+            height: 22px;
+            border-radius: 6px;
+            background: is-active ? AppTheme.calib-led-active : AppTheme.calib-led-idle;
+            border-width: is-active ? 2px : 1px;
+            border-color: is-active ? AppTheme.text-on-accent : AppTheme.text-muted;
+
+            Text {
+                text: "" + parent.led-num;
+                color: AppTheme.text-on-accent;
+                font-size: 10px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    fs.focus();
+                    root.select-led(parent.led-num - 1);
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: 4px;
+        y: 30px;
+        width: 24px;
+        height: max(0px, parent.height - 60px);
+
+        for item[i] in root.left-items : Rectangle {
+            property <float> slot-h-f: (parent.height / 1px) / max(1, root.left-items.length);
+            property <length> slot-h: slot-h-f * 1px;
+            property <length> base-y: i * slot-h;
+            property <length> shift-y: item.visual-offset * parent.height;
+            property <int> cw-pos: root.n-top + root.n-right + root.n-bottom + (root.n-left - 1 - i);
+            property <int> led-num: (root.direction == "clockwise"
+                ? Math.mod(self.cw-pos - root.corner-cw-idx + root.ring-n * 10, root.ring-n)
+                : Math.mod(root.corner-cw-idx - self.cw-pos + root.ring-n * 10, root.ring-n)) + 1;
+            property <bool> is-active: root.active-led == self.led-num;
+
+            x: 1px;
+            y: clamp(base-y + shift-y, 0px, max(0px, parent.height - self.height));
+            width: 22px;
+            height: min(slot-h - 2px, max(16px, slot-h - 3px));
+            border-radius: 6px;
+            background: is-active ? AppTheme.calib-led-active : AppTheme.calib-led-idle;
+            border-width: is-active ? 2px : 1px;
+            border-color: is-active ? AppTheme.text-on-accent : AppTheme.text-muted;
+
+            Text {
+                text: "" + parent.led-num;
+                color: AppTheme.text-on-accent;
+                font-size: 9px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    fs.focus();
+                    root.select-led(parent.led-num - 1);
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: max(0px, parent.width - 28px);
+        y: 30px;
+        width: 24px;
+        height: max(0px, parent.height - 60px);
+
+        for item[i] in root.right-items : Rectangle {
+            property <float> slot-h-f: (parent.height / 1px) / max(1, root.right-items.length);
+            property <length> slot-h: slot-h-f * 1px;
+            property <length> base-y: i * slot-h;
+            property <length> shift-y: item.visual-offset * parent.height;
+            property <int> cw-pos: root.n-top + i;
+            property <int> led-num: (root.direction == "clockwise"
+                ? Math.mod(self.cw-pos - root.corner-cw-idx + root.ring-n * 10, root.ring-n)
+                : Math.mod(root.corner-cw-idx - self.cw-pos + root.ring-n * 10, root.ring-n)) + 1;
+            property <bool> is-active: root.active-led == self.led-num;
+
+            x: 1px;
+            y: clamp(base-y + shift-y, 0px, max(0px, parent.height - self.height));
+            width: 22px;
+            height: min(slot-h - 2px, max(16px, slot-h - 3px));
+            border-radius: 6px;
+            background: is-active ? AppTheme.calib-led-active : AppTheme.calib-led-idle;
+            border-width: is-active ? 2px : 1px;
+            border-color: is-active ? AppTheme.text-on-accent : AppTheme.text-muted;
+
+            Text {
+                text: "" + parent.led-num;
+                color: AppTheme.text-on-accent;
+                font-size: 9px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    fs.focus();
+                    root.select-led(parent.led-num - 1);
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: min(560px, max(240px, parent.width - 72px));
+        height: 220px;
+        border-radius: AppTheme.radius-lg;
+        background: AppTheme.calib-card;
+        border-width: 2px;
+        border-color: AppTheme.calib-border;
+
+        VerticalLayout {
+            padding: 18px;
+            alignment: center;
+            spacing: 12px;
+
+            Text {
+                text: "Position Calibration — LED #" + root.active-led + " / " + root.total-leds;
+                color: AppTheme.surface-muted;
+                font-size: 20px;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: "Corner: " + root.start-corner + " | " + (root.direction == "clockwise" ? "Clockwise (↻)" : "Counter-Clockwise (↺)") + " | Offset: " + root.offset-text;
+                color: AppTheme.calib-info;
+                font-size: 13px;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: "Keys: ← / → Offset, ↑ / ↓ LED";
+                color: AppTheme.text-disabled;
+                font-size: 12px;
+                font-weight: 600;
+                horizontal-alignment: center;
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 10px;
+
+                for btn in [
+                    { id: "prev", lbl: "Prev LED", bg: AppTheme.calib-led-idle },
+                    { id: "next", lbl: "Next LED", bg: AppTheme.calib-led-idle },
+                    { id: "minus", lbl: "Move -", bg: AppTheme.primary },
+                    { id: "plus", lbl: "Move +", bg: AppTheme.primary }
+                ] : Rectangle {
+                    width: 105px;
+                    height: 34px;
+                    border-radius: 7px;
+                    background: btn.bg;
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        clicked => {
+                            fs.focus();
+                            if (btn.id == "prev") {
+                                root.prev-led();
+                            } else if (btn.id == "next") {
+                                root.next-led();
+                            } else if (btn.id == "minus") {
+                                root.move-minus();
+                            } else {
+                                root.move-plus();
+                            }
+                        }
+                    }
+                    Text {
+                        text: btn.lbl;
+                        color: AppTheme.text-on-accent;
+                        font-size: 13px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 10px;
+
+                Rectangle {
+                    width: 95px;
+                    height: 34px;
+                    border-radius: 7px;
+                    background: AppTheme.calib-border;
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        clicked => { root.back-clicked(); }
+                    }
+                    Text {
+                        text: "Back";
+                        color: AppTheme.text-on-accent;
+                        font-size: 13px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    width: 95px;
+                    height: 34px;
+                    border-radius: 7px;
+                    background: AppTheme.calib-border;
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        clicked => { root.exit-clicked(); }
+                    }
+                    Text {
+                        text: "Exit";
+                        color: AppTheme.text-on-accent;
+                        font-size: 13px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if root.in-initial-setup : Rectangle {
+                    width: 130px;
+                    height: 34px;
+                    border-radius: 7px;
+                    background: AppTheme.status-connected;
+                    TouchArea {
+                        width: 100%;
+                        height: 100%;
+                        clicked => { root.open-white-tuning(); }
+                    }
+                    Text {
+                        text: "White Tuning";
+                        color: AppTheme.text-on-accent;
+                        font-size: 13px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

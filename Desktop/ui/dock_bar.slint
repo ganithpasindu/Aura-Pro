@@ -1,0 +1,139 @@
+import { AppTheme } from "theme.slint";
+
+export component DockNavBar inherits Rectangle {
+    in-out property <int> active-index: 3;
+    in property <color> notch-backdrop-color: AppTheme.bg-canvas;
+    in property <[string]> item-labels: [
+        "Controller",
+        "Color",
+        "LED Layout",
+        "Home",
+        "Pin Manager",
+        "Add",
+        "Settings"
+    ];
+
+    callback item-selected(int);
+
+    property <color> active-icon-color: AppTheme.text-on-accent;
+    property <color> inactive-icon-color: AppTheme.text-subtle;
+    property <color> active-label-color: AppTheme.dock-active-label;
+
+    property <int> item-count: root.item-labels.length;
+    property <int> safe-active-idx: clamp(root.active-index, 0, max(0, root.item-count - 1));
+
+    property <length> bar-w: min(960px, max(320px, root.width - 36px));
+    property <length> bar-h: 65px;
+    property <length> bar-pad: 15px;
+    property <length> bar-x: ((root.width - root.bar-w) / 1px) / 2 * 1px;
+    property <length> bar-y: 34px;
+
+    property <length> inner-w: max(1px, root.bar-w - 2 * root.bar-pad);
+    property <length> item-w: ((root.inner-w / 1px) / max(1, root.item-count)) * 1px;
+    property <length> active-x: root.bar-x + root.bar-pad + (((root.safe-active-idx / 1.0) + 0.5) * (root.item-w / 1px)) * 1px;
+
+    property <length> notch-w: 112px;
+    property <length> notch-h: 36px;
+    property <length> circle-size: 46px;
+    property <length> circle-y: root.bar-y - 18px;
+    property <length> notch-offset: 0px;
+
+    preferred-width: 100%;
+    preferred-height: 112px;
+    min-height: 112px;
+    max-height: 112px;
+    background: transparent;
+
+    Rectangle {
+        x: root.bar-x;
+        y: root.bar-y;
+        width: root.bar-w;
+        height: root.bar-h;
+        border-radius: root.bar-h / 2;
+        background: AppTheme.surface;
+        border-width: 1px;
+        border-color: AppTheme.border-card;
+    }
+
+    Image {
+        x: root.active-x - self.width / 2 + root.notch-offset;
+        y: root.bar-y - 0.1px;
+        width: root.notch-w;
+        height: root.notch-h;
+        source: @image-url("../assets/dock/Ellipse.svg");
+        image-fit: fill;
+        colorize: root.notch-backdrop-color;
+
+        animate x {
+            duration: 320ms;
+            easing: ease-out;
+        }
+    }
+
+    Rectangle {
+        x: root.active-x - self.width / 2;
+        y: root.circle-y;
+        width: root.circle-size;
+        height: root.circle-size;
+        border-radius: self.height / 2;
+        background: AppTheme.dock-active-circle;
+        border-width: 2px;
+        border-color: AppTheme.surface;
+
+        animate x {
+            duration: 320ms;
+            easing: ease-out;
+        }
+    }
+
+    Text {
+        x: root.active-x - self.width / 2;
+        y: root.bar-y + root.bar-h - 19px;
+        text: root.item-labels[root.safe-active-idx];
+        font-size: 11px;
+        font-weight: 800;
+        color: root.active-label-color;
+        horizontal-alignment: center;
+
+        animate x {
+            duration: 320ms;
+            easing: ease-out;
+        }
+    }
+
+    for idx in root.item-count : TouchArea {
+        property <length> slot-x: root.bar-x + root.bar-pad + ((idx / 1.0) * (root.item-w / 1px)) * 1px;
+        x: slot-x;
+        y: root.bar-y - 22px;
+        width: root.item-w;
+        height: root.bar-h + 22px;
+        mouse-cursor: pointer;
+
+        clicked => {
+            root.active-index = idx;
+            root.item-selected(idx);
+        }
+
+        Image {
+            width: root.safe-active-idx == idx ? 25px : 22px;
+            height: root.safe-active-idx == idx ? 25px : 22px;
+            x: (parent.width - self.width) / 2;
+            y: root.safe-active-idx == idx ? 12px : 39px;
+            image-fit: contain;
+            colorize: root.safe-active-idx == idx ? root.active-icon-color : root.inactive-icon-color;
+
+            source: idx == 0 ? @image-url("../assets/dock/img/ic_esp32.svg") :
+                    idx == 1 ? @image-url("../assets/dock/img/ic_color.svg") :
+                    idx == 2 ? @image-url("../assets/dock/img/ic_display.svg") :
+                    idx == 3 ? @image-url("../assets/dock/img/ic_home.svg") :
+                    idx == 4 ? @image-url("../assets/dock/img/ic_light.svg") :
+                    idx == 5 ? @image-url("../assets/dock/img/ic_plus.svg") :
+                               @image-url("../assets/dock/img/ic_settings.svg");
+
+            animate x, y, width, height, colorize {
+                duration: 280ms;
+                easing: ease-out;
+            }
+        }
+    }
+}

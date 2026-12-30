@@ -1,0 +1,336 @@
+import { AppTheme } from "theme.slint";
+
+export component ColorTabView inherits Rectangle {
+    in-out property <float> brightness: 1.0;
+    in-out property <float> gamma: 2.2;
+    in-out property <float> wb-r: 1.0;
+    in-out property <float> wb-g: 1.0;
+    in-out property <float> wb-b: 1.0;
+    in-out property <bool> is-fullscreen: false;
+
+    callback tuning-changed();
+    callback reset-tuning();
+    callback toggle-fullscreen();
+
+    background: root.is-fullscreen ? #ffffff : AppTheme.bg-canvas;
+
+    // Compact centered card: fixed width & height so it never stretches vertically
+    Rectangle {
+        width: 540px;
+        height: 330px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: AppTheme.radius-lg;
+        background: AppTheme.surface;
+        border-width: root.is-fullscreen ? 2px : 1px;
+        border-color: root.is-fullscreen ? AppTheme.primary : AppTheme.border-blue;
+
+        // Header
+        Text {
+            x: 18px;
+            y: 16px;
+            text: root.is-fullscreen ? "Color Tuning (Fullscreen)" : "Color & White Balance Tuning";
+            font-size: 16px;
+            font-weight: 700;
+            color: AppTheme.text-primary;
+        }
+
+        if root.is-fullscreen : Rectangle {
+            x: parent.width - self.width - 18px;
+            y: 16px;
+            width: 112px;
+            height: 24px;
+            border-radius: AppTheme.radius-pill;
+            background: AppTheme.primary-soft;
+            border-width: 1px;
+            border-color: AppTheme.primary-border;
+
+            Text {
+                width: 100%;
+                height: 100%;
+                text: "All Pins Sync";
+                font-size: 11px;
+                font-weight: 700;
+                color: AppTheme.primary-dark;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        // Brightness (0.0 .. 1.5)
+        Text {
+            x: 18px;
+            y: 52px;
+            text: "Brightness: " + Math.round(root.brightness * 100) + "%";
+            font-size: 12px;
+            font-weight: 600;
+            color: AppTheme.text-secondary;
+        }
+        Rectangle {
+            x: 18px;
+            y: 72px;
+            width: parent.width - 36px;
+            height: 18px;
+            border-radius: 9px;
+            background: AppTheme.track-bg;
+
+            Rectangle {
+                x: 0px;
+                y: 0px;
+                width: max(0px, min(parent.width, (root.brightness / 1.5) * parent.width));
+                height: parent.height;
+                border-radius: 9px;
+                background: AppTheme.primary;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    root.brightness = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px) * 1.5, 0.0, 1.5);
+                    root.tuning-changed();
+                }
+                moved => {
+                    if self.pressed {
+                        root.brightness = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px) * 1.5, 0.0, 1.5);
+                        root.tuning-changed();
+                    }
+                }
+            }
+        }
+
+        // Gamma (1.0 .. 3.5)
+        Text {
+            x: 18px;
+            y: 104px;
+            text: "Gamma: " + Math.round(root.gamma * 10) / 10;
+            font-size: 12px;
+            font-weight: 600;
+            color: AppTheme.text-secondary;
+        }
+        Rectangle {
+            x: 18px;
+            y: 124px;
+            width: parent.width - 36px;
+            height: 18px;
+            border-radius: 9px;
+            background: AppTheme.track-bg;
+
+            Rectangle {
+                x: 0px;
+                y: 0px;
+                width: max(0px, min(parent.width, ((root.gamma - 1.0) / 2.5) * parent.width));
+                height: parent.height;
+                border-radius: 9px;
+                background: AppTheme.primary;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    let t = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px), 0.0, 1.0);
+                    root.gamma = clamp(1.0 + t * 2.5, 1.0, 3.5);
+                    root.tuning-changed();
+                }
+                moved => {
+                    if self.pressed {
+                        let t = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px), 0.0, 1.0);
+                        root.gamma = clamp(1.0 + t * 2.5, 1.0, 3.5);
+                        root.tuning-changed();
+                    }
+                }
+            }
+        }
+
+        // R channel (0.0 .. 2.0)
+        Text {
+            x: 18px;
+            y: 156px;
+            width: (parent.width - 56px) / 3;
+            text: "R: " + Math.round(root.wb-r * 100) + "%";
+            font-size: 11px;
+            font-weight: 700;
+            color: AppTheme.text-secondary;
+        }
+        Rectangle {
+            x: 18px;
+            y: 174px;
+            width: (parent.width - 56px) / 3;
+            height: 16px;
+            border-radius: 8px;
+            background: AppTheme.track-bg;
+
+            Rectangle {
+                x: 0px;
+                y: 0px;
+                width: max(0px, min(parent.width, (root.wb-r / 2.0) * parent.width));
+                height: parent.height;
+                border-radius: 8px;
+                background: AppTheme.channel-r;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    let t = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px), 0.0, 1.0);
+                    root.wb-r = clamp(t * 2.0, 0.0, 2.0);
+                    root.tuning-changed();
+                }
+                moved => {
+                    if self.pressed {
+                        let t = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px), 0.0, 1.0);
+                        root.wb-r = clamp(t * 2.0, 0.0, 2.0);
+                        root.tuning-changed();
+                    }
+                }
+            }
+        }
+
+        // G channel (0.0 .. 2.0)
+        Text {
+            x: 18px + (parent.width - 56px) / 3 + 10px;
+            y: 156px;
+            width: (parent.width - 56px) / 3;
+            text: "G: " + Math.round(root.wb-g * 100) + "%";
+            font-size: 11px;
+            font-weight: 700;
+            color: AppTheme.text-secondary;
+        }
+        Rectangle {
+            x: 18px + (parent.width - 56px) / 3 + 10px;
+            y: 174px;
+            width: (parent.width - 56px) / 3;
+            height: 16px;
+            border-radius: 8px;
+            background: AppTheme.track-bg;
+
+            Rectangle {
+                x: 0px;
+                y: 0px;
+                width: max(0px, min(parent.width, (root.wb-g / 2.0) * parent.width));
+                height: parent.height;
+                border-radius: 8px;
+                background: AppTheme.channel-g;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    let t = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px), 0.0, 1.0);
+                    root.wb-g = clamp(t * 2.0, 0.0, 2.0);
+                    root.tuning-changed();
+                }
+                moved => {
+                    if self.pressed {
+                        let t = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px), 0.0, 1.0);
+                        root.wb-g = clamp(t * 2.0, 0.0, 2.0);
+                        root.tuning-changed();
+                    }
+                }
+            }
+        }
+
+        // B channel (0.0 .. 2.0)
+        Text {
+            x: 18px + ((parent.width - 56px) / 3 + 10px) * 2;
+            y: 156px;
+            width: (parent.width - 56px) / 3;
+            text: "B: " + Math.round(root.wb-b * 100) + "%";
+            font-size: 11px;
+            font-weight: 700;
+            color: AppTheme.text-secondary;
+        }
+        Rectangle {
+            x: 18px + ((parent.width - 56px) / 3 + 10px) * 2;
+            y: 174px;
+            width: (parent.width - 56px) / 3;
+            height: 16px;
+            border-radius: 8px;
+            background: AppTheme.track-bg;
+
+            Rectangle {
+                x: 0px;
+                y: 0px;
+                width: max(0px, min(parent.width, (root.wb-b / 2.0) * parent.width));
+                height: parent.height;
+                border-radius: 8px;
+                background: AppTheme.channel-b;
+            }
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => {
+                    let t = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px), 0.0, 1.0);
+                    root.wb-b = clamp(t * 2.0, 0.0, 2.0);
+                    root.tuning-changed();
+                }
+                moved => {
+                    if self.pressed {
+                        let t = clamp((self.mouse-x / 1px) / max(1.0, parent.width / 1px), 0.0, 1.0);
+                        root.wb-b = clamp(t * 2.0, 0.0, 2.0);
+                        root.tuning-changed();
+                    }
+                }
+            }
+        }
+
+        // Bottom buttons: Fullscreen / Exit Fullscreen & Reset
+        Rectangle {
+            x: parent.width - 18px - 84px - 10px - 124px;
+            y: parent.height - 18px - 34px;
+            width: 124px;
+            height: 34px;
+            border-radius: AppTheme.radius-sm;
+            background: AppTheme.accent-teal;
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                mouse-cursor: pointer;
+                clicked => { root.toggle-fullscreen(); }
+            }
+
+            Text {
+                width: 100%;
+                height: 100%;
+                text: root.is-fullscreen ? "Exit Fullscreen" : "Fullscreen";
+                color: AppTheme.text-on-accent;
+                font-size: 12px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            x: parent.width - 18px - 84px;
+            y: parent.height - 18px - 34px;
+            width: 84px;
+            height: 34px;
+            border-radius: AppTheme.radius-sm;
+            background: AppTheme.track-bg;
+
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                mouse-cursor: pointer;
+                clicked => { root.reset-tuning(); }
+            }
+
+            Text {
+                width: 100%;
+                height: 100%;
+                text: "Reset";
+                color: AppTheme.text-primary;
+                font-size: 12px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}

@@ -1,0 +1,93 @@
+import { ScrollView } from "std-widgets.slint";
+import { AppTheme } from "theme.slint";
+
+export component WhatsNewView inherits Rectangle {
+    in property <string> old-version: "";
+    in property <string> new-version: "1.9.0";
+    in property <string> release-notes: "";
+
+    callback continue-clicked();
+
+    background: AppTheme.bg-canvas;
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: 12px;
+        alignment: center;
+
+        Rectangle {
+            max-width: 640px;
+            vertical-stretch: 1;
+            border-radius: 12px;
+            background: AppTheme.surface;
+            border-width: 1px;
+            border-color: AppTheme.border-blue;
+
+            VerticalLayout {
+                padding: 20px;
+                spacing: 12px;
+
+                Text {
+                    text: "Aura Pro Updated!";
+                    font-size: 20px;
+                    font-weight: 700;
+                    color: AppTheme.text-primary;
+                }
+
+                Text {
+                    text: root.old-version != ""
+                        ? "Updated from v" + root.old-version + " to v" + root.new-version
+                        : "Now running v" + root.new-version;
+                    font-size: 13px;
+                    font-weight: 700;
+                    color: AppTheme.primary;
+                }
+
+                Rectangle {
+                    height: 1px;
+                    background: AppTheme.border-subtle;
+                }
+
+                ScrollView {
+                    vertical-stretch: 1;
+
+                    Text {
+                        text: root.release-notes != ""
+                            ? root.release-notes
+                            : "• Background update support added.\n• Performance improvements and bug fixes.";
+                        font-size: 13px;
+                        color: AppTheme.text-secondary;
+                        wrap: word-wrap;
+                        width: parent.width - 16px;
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: end;
+
+                    Rectangle {
+                        width: 135px;
+                        height: 36px;
+                        border-radius: 8px;
+                        background: AppTheme.primary;
+
+                        TouchArea {
+                            width: 100%;
+                            height: 100%;
+                            clicked => { root.continue-clicked(); }
+                        }
+
+                        Text {
+                            text: "Continue";
+                            color: AppTheme.text-on-accent;
+                            font-size: 13px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

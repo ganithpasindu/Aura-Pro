@@ -1,0 +1,35 @@
+[workspace]
+
+[package]
+name = "aura_pro"
+version = "2.1.0"
+edition = "2021"
+
+[dependencies]
+slint = "1.19"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "time", "sync"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+semver = "1"
+futures-util = "0.3"
+tray-icon = "0.19"
+image = "0.25"
+dns-lookup = "2.0"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+windows-capture = "2.0.1"
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+slint-build = "1.19"
+winres = "0.1"
